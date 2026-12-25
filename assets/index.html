@@ -53,6 +53,11 @@
   #hits .row { cursor:pointer } #hits .row span:first-child { flex:1 }
   #lang { position:fixed; right:12px; bottom:12px; z-index:3 }
   .jump { cursor:pointer; text-decoration:underline dotted }
+  #dial { width:190px; filter:drop-shadow(0 0 8px rgba(255,207,107,.35)) }
+  #dial circle { fill:none; stroke:var(--line); stroke-width:2 }
+  #dial line { stroke:var(--gold); stroke-linecap:round } #dial line.minute { stroke:var(--cyan) }
+  #dial text { fill:var(--gold); font-size:13px; text-anchor:middle; dominant-baseline:central; font-family:inherit }
+  #byz { font-size:24px; color:var(--gold) }
   [hidden] { display:none !important }
   @media (max-width:860px) { #grid { grid-template-columns:1fr } }
 </style>
@@ -85,6 +90,10 @@
       <div id="found"></div><div id="people"></div>
       <button id="remind" style="margin-top:8px"></button>
       <div id="remind-note" class="dim" hidden></div>
+    </section>
+    <section class="box" style="text-align:center"><h2 data-el="ΒΥΖΑΝΤΙΝΗ ΩΡΑ">BYZANTINE TIME</h2>
+      <svg id="dial" viewBox="-110 -110 220 220" role="img"></svg>
+      <div id="byz"></div><div id="sunset" class="dim"></div>
     </section>
     <section class="box"><h2 data-el="ΚΑΜΠΑΝΕΣ">BELLS</h2>
       <button id="ring" data-el="ΚΑΜΠΑΝΕΣ">BELLS</button> <button id="wood" data-el="ΣΗΜΑΝΤΡΟ">SEMANTRON</button>
@@ -564,6 +573,49 @@ for (const [id, draw, color] of [['k-monastery', monastery, '#b98cff'], ['k-chur
 get('land.json').then(d => { land = d; paint(); });
 load().then(listPeople);
 
+// Byzantine time, as kept on Mount Athos: the day begins at sunset, which is
+// twelve o'clock on the dial.
+const ATHOS = [40.26, 24.22];
+/// Sunset on a date at a place, by the usual sunrise equation (about a minute).
+function sunsetOf(date, [lat, lon]) {
+  const rad = Math.PI/180;
+  const n = Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12)/864e5 + 2440587.5 - 2451545);
+  const noon = n - lon/360;
+  const M = ((357.5291 + .98560028*noon) % 360) * rad;
+  const C = 1.9148*Math.sin(M) + .02*Math.sin(2*M) + .0003*Math.sin(3*M);
+  const L = ((M/rad + C + 282.9372) % 360) * rad;
+  const transit = 2451545 + noon + .0053*Math.sin(M) - .0069*Math.sin(2*L);
+  const tilt = Math.asin(Math.sin(L)*Math.sin(23.44*rad));
+  const angle = Math.acos((Math.sin(-.833*rad) - Math.sin(lat*rad)*Math.sin(tilt)) / (Math.cos(lat*rad)*Math.cos(tilt))) / rad;
+  return new Date((transit + angle/360 - 2440587.5) * 864e5);
+}
+function byzantine(now, place) {
+  let from = sunsetOf(now, place);
+  if (now < from) { const before = new Date(now); before.setDate(now.getDate() - 1); from = sunsetOf(before, place); }
+  const minutes = Math.floor((now - from)/60000);
+  return { hours: Math.floor(minutes/60), minutes: minutes % 60 };
+}
+const clock = t => t.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+function drawDial() {
+  if ($('today').hidden) return;
+  let place = null;
+  try { place = JSON.parse(localStorage.getItem('home')); } catch (e) {}
+  const now = new Date(), { hours, minutes } = byzantine(now, place || ATHOS);
+  const spoke = (turn, inner, outer, width, cls = '') => {
+    const a = turn*2*Math.PI;
+    return shape('line', { x1:inner*Math.sin(a), y1:-inner*Math.cos(a), x2:outer*Math.sin(a), y2:-outer*Math.cos(a), 'stroke-width':width, class:cls });
+  };
+  const face = [shape('circle', { r:104 }), shape('circle', { r:70 })];
+  ['ΙΒ','Α','Β','Γ','Δ','Ε','ΣΤ','Ζ','Η','Θ','Ι','ΙΑ'].forEach((numeral, i) => {
+    const a = i/12*2*Math.PI;
+    face.push(shape('text', { x:87*Math.sin(a), y:-87*Math.cos(a) }, numeral));
+  });
+  $('dial').replaceChildren(...face, spoke((hours % 12 + minutes/60)/12, 0, 46, 5), spoke(minutes/60, 0, 66, 2.5, 'minute'));
+  $('byz').textContent = `${hours}:${String(minutes).padStart(2, '0')}`;
+  const where = place ? t('at home', 'στο σπίτι σας') : t('on Mount Athos', 'στο Άγιον Όρος');
+  $('sunset').textContent = t(`hours since sunset ${where} · today it sets at ${clock(sunsetOf(now, place || ATHOS))}`, `ώρες από τη δύση ${where} · σήμερα δύει στις ${clock(sunsetOf(now, place || ATHOS))}`);
+}
+
 // Bells and the semantron, made by the computer: no recordings. Each takes the
 // audio context and the time to start at.
 function strike(audio, t, pitch, loud) {
@@ -698,4 +750,7 @@ try {
   localStorage.removeItem('resume');
   if (resume) { Object.assign(view, resume.view); $(resume.tabId).click(); }
 } catch (e) {}
+drawDial();
+setInterval(drawDial, 5000);
+$('tab-today').addEventListener('click', drawDial);
 </script>
