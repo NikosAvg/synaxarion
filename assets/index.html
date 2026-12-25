@@ -220,8 +220,17 @@ function drawNames(groups) {
   $('names').replaceChildren(...main, forms, ...long_);
 }
 
+// Today's feast and fast for the menu bar.
+function tellMenuBar(d) {
+  if (!desktop) return;
+  const lines = { feast:d.feasts.map(feast).join(' · ') || `${WEEKDAYS[d.weekday]}, ${short(d.date)}`,
+    fast:d.why ? `${fast(d.fast)} · ${fast(d.why)}` : fast(d.fast), open:t('Open Synaxarion', 'Άνοιγμα'), quit:t('Quit', 'Έξοδος') };
+  get('api/tray?' + Object.entries(lines).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')).catch(() => {});
+}
+
 function draw() {
   const d = shown;
+  if (offset === 0) tellMenuBar(d);
   document.body.dataset.season = d.season;
   drawEaster();
   $('date').textContent = `${WEEKDAYS[d.weekday]}, ${long(d.date)}`;
@@ -504,7 +513,7 @@ const warm = lamp('255,190,90'), gold = lamp('255,207,107');
 let drawn = 0;
 function live(now) {
   requestAnimationFrame(live);
-  if ($('lumen').hidden || now - drawn < 33) return; // about 30 frames a second
+  if ($('lumen').hidden || document.hidden || now - drawn < 33) return; // about 30 frames a second
   drawn = now;
   const r = devicePixelRatio || 1;
   if (glow.width !== innerWidth*r || glow.height !== innerHeight*r) { glow.width = innerWidth*r; glow.height = innerHeight*r; }

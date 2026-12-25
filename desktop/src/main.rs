@@ -1,10 +1,15 @@
 //! The desktop app. No network port is opened; the page talks to the engine
-//! through a private `synax://` scheme.
+//! through a private `synax://` scheme. Closing the window leaves it in the
+//! menu bar, so reminders and bells keep working.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use synaxarion::{Answer, Engine};
-use tauri::{http, Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri::image::Image;
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use tauri::tray::TrayIconBuilder;
+use tauri::utils::config::BackgroundThrottlingPolicy;
+use tauri::{http, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_notification::NotificationExt;
 
 /// Opens a map at "lat,lon" in the browser. Only two checked numbers from the
@@ -35,6 +40,60 @@ fn notify(app: &tauri::AppHandle, query: &str) -> bool {
     app.notification().builder().title(title).body(body).show().is_ok()
 }
 
+/// What the menu bar menu says. The page sends it, so it follows the language.
+struct Words {
+    feast: String,
+    fast: String,
+    open: String,
+    quit: String,
+}
+
+fn words(query: &str) -> Words {
+    let get = |name: &str, otherwise: &str| {
+        let sent = query.split('&').find_map(|p| p.strip_prefix(name)?.strip_prefix('=')).map(synaxarion::decode);
+        sent.unwrap_or_else(|| otherwise.to_string())
+    };
+    Words { feast: get("feast", ""), fast: get("fast", ""), open: get("open", "Open Synaxarion"), quit: get("quit", "Quit") }
+}
+
+/// Today's feast and fast (as plain lines), then Open and Quit.
+fn menu(app: &tauri::AppHandle, words: &Words) -> tauri::Result<Menu<tauri::Wry>> {
+    let menu = Menu::new(app)?;
+    for line in [&words.feast, &words.fast].into_iter().filter(|line| !line.is_empty()) {
+        menu.append(&MenuItem::new(app, line, false, None::<&str>)?)?;
+    }
+    if !(words.feast.is_empty() && words.fast.is_empty()) {
+        menu.append(&PredefinedMenuItem::separator(app)?)?;
+    }
+    menu.append(&MenuItem::with_id(app, "open", &words.open, true, None::<&str>)?)?;
+    menu.append(&MenuItem::with_id(app, "quit", &words.quit, true, None::<&str>)?)?;
+    Ok(menu)
+}
+
+fn show(app: &tauri::AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.show();
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+    }
+}
+
+/// A small cross, black on clear, which macOS tints to suit the menu bar.
+fn cross() -> Image<'static> {
+    const SIZE: u32 = 36;
+    let mut pixels = vec![0; (SIZE * SIZE * 4) as usize];
+    for y in 0..SIZE {
+        for x in 0..SIZE {
+            let upright = (16..20).contains(&x) && (3..33).contains(&y);
+            let arm = (8..28).contains(&x) && (10..14).contains(&y);
+            if upright || arm {
+                pixels[((y * SIZE + x) * 4 + 3) as usize] = 255;
+            }
+        }
+    }
+    Image::new_owned(pixels, SIZE, SIZE)
+}
+
 fn main() {
     let demo = std::env::args().any(|a| a == "--demo");
     let engine: std::sync::Arc<std::sync::OnceLock<Engine>> = Default::default();
@@ -45,6 +104,15 @@ fn main() {
             let answer = if request.uri().path() == "/api/directions" {
                 let opened = directions(request.uri().query().unwrap_or(""));
                 Answer { status: if opened { 200 } else { 400 }, kind: "application/json", body: b"{}".to_vec() }
+            } else if request.uri().path() == "/api/tray" {
+                let app = context.app_handle().clone();
+                let words = words(request.uri().query().unwrap_or(""));
+                let queued = app.clone().run_on_main_thread(move || {
+                    if let (Some(tray), Ok(menu)) = (app.tray_by_id("main"), menu(&app, &words)) {
+                        let _ = tray.set_menu(Some(menu));
+                    }
+                });
+                Answer { status: if queued.is_ok() { 200 } else { 500 }, kind: "application/json", body: b"{}".to_vec() }
             } else if request.uri().path() == "/api/notify" {
                 let shown = notify(context.app_handle(), request.uri().query().unwrap_or(""));
                 Answer { status: if shown { 200 } else { 400 }, kind: "application/json", body: b"{}".to_vec() }
@@ -66,9 +134,34 @@ fn main() {
                 .title("Synaxarion")
                 .inner_size(1200.0, 820.0)
                 .min_inner_size(820.0, 600.0)
+                // Timers must run on time while the window is hidden.
+                .background_throttling(BackgroundThrottlingPolicy::Disabled)
                 .build()?;
+            TrayIconBuilder::with_id("main")
+                .icon_templated(cross())
+                .tooltip("Synaxarion")
+                .menu(&menu(app.handle(), &words(""))?)
+                .on_menu_event(|app, event| match event.id().as_ref() {
+                    "open" => show(app),
+                    "quit" => app.exit(0),
+                    _ => {}
+                })
+                .build(app)?;
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("could not start Synaxarion");
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                let _ = window.hide();
+            }
+        })
+        .build(tauri::generate_context!())
+        .expect("could not start Synaxarion")
+        .run(|_app, _event| {
+            // Pressing the Dock icon brings the window back.
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen { .. } = _event {
+                show(_app);
+            }
+        });
 }

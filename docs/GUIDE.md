@@ -48,6 +48,10 @@ Press **space** or the rope for the next knot and **Backspace** to go back one. 
 
 ![The app in Greek](images/greek.png)
 
+## Menu bar
+
+The small cross in the menu bar shows today's feast and fast. Closing the window hides it there, so reminders and bells keep working. **Open** or the Dock icon brings it back, and **Quit** (or ⌘Q) ends the app.
+
 ## Your data
 
 Your people, home, rounds and settings are stored only on your computer. The map asks OpenStreetMap for the area you are looking at, and **Near me** asks for a rectangle around your home.
