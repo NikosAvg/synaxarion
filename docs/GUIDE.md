@@ -36,6 +36,8 @@ Type a name in Greek, such as `Μαρία`, and press **+**. The list shows when
 - Press an icon for its name and **Directions**.
 - A **gold** icon with pulses has a name that matches today's feast or saints. This is a guess from the name, so check before you set out.
 - **Find a church** (top left) searches the areas you have already opened. A short stem such as `σπυριδ` finds more forms.
+- **All of Greece:** **Download all of Greece** (bottom left) saves every church on your computer, so search and Near me cover the whole country. It can take a few minutes. Press **Update Greece** now and then.
+- **Your parish and feast days:** press a church, then **My parish** to ring it in pink. Type its feast as `DD/MM` and save to replace the guess from its name. For your parish, reminders then tell you about its feast. Feasts that move with Pascha cannot be set this way.
 - **Near me:** the first time, press on the map where you live. It lists churches within 25 km that are celebrating today, or the closest ones if none are.
 
 ## Prayer rope

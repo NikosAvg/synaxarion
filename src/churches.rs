@@ -82,17 +82,28 @@ pub fn parse(body: &str) -> Result<Value, String> {
         .collect())
 }
 
+/// Every church and monastery in Greece, in one large request.
+pub fn fetch_greece() -> Result<Value, String> {
+    let ask = r#"[out:json][timeout:180];area["ISO3166-1"="GR"]["admin_level"="2"]->.gr;(nwr["amenity"="place_of_worship"]["religion"="christian"](area.gr);nwr["amenity"="monastery"](area.gr););out center tags;"#;
+    Ok(json!({"list": parse(&send(ask, 200)?)?}))
+}
+
 pub fn fetch(b: Box4, near: bool) -> Result<Value, String> {
-    let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(60)).user_agent("synaxarion/0.3 (+https://github.com/NikosAvg/synaxarion)").build();
-    let reply = agent.post("https://overpass-api.de/api/interpreter").send_form(&[("data", &query(b, near))]).map_err(|e| match e {
+    let body = send(&query(b, near), 60)?;
+    Ok(json!({"list": parse(&body)?, "coast": coast(&body)}))
+}
+
+fn send(ask: &str, seconds: u64) -> Result<String, String> {
+    let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(seconds)).user_agent("synaxarion/0.4 (+https://github.com/NikosAvg/synaxarion)").build();
+    let reply = agent.post("https://overpass-api.de/api/interpreter").send_form(&[("data", ask)]).map_err(|e| match e {
         ureq::Error::Status(429 | 504, _) => "the map server is busy, try again shortly".to_string(),
         ureq::Error::Status(code, _) => format!("the map server answered {code}"),
         other => format!("could not connect: {}", other.kind()),
     })?;
     // Coastlines are large: more than `into_string` accepts.
     let mut body = String::new();
-    reply.into_reader().take(60_000_000).read_to_string(&mut body).map_err(|e| format!("cut off: {e}"))?;
-    Ok(json!({"list": parse(&body)?, "coast": coast(&body)}))
+    reply.into_reader().take(100_000_000).read_to_string(&mut body).map_err(|e| format!("cut off: {e}"))?;
+    Ok(body)
 }
 
 #[cfg(test)]

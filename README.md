@@ -4,12 +4,14 @@ A desktop app for the day in the Orthodox church year, as kept in Greece, with a
 
 ![The day in the church year](docs/images/today.png)
 
-**[Download for Mac](https://github.com/NikosAvg/synaxarion/releases/latest)** · **[User guide](docs/GUIDE.md)**
+**[Download for Mac, Windows or Linux](https://github.com/NikosAvg/synaxarion/releases/latest)** · **[User guide](docs/GUIDE.md)**
 
 ## What it does
 
 - **Synaxarion:** the day's feasts, name days, fast and tone, the week ahead, and your own people's name days with reminders.
 - **Lumen Grid:** churches and monasteries on a living map, with search and "celebrating near me".
+- **Your parish:** mark it, and give any church its real feast day.
+- **All of Greece:** download every church once, for search and Near me without waiting.
 - **Prayer rope:** 33, 50 or 100 knots.
 - **Menu bar:** today's feast and fast. Closing the window keeps the app there, so reminders and bells go on; Quit ends it.
 - **Byzantine time, bells and semantron, Pascha countdown, season colours.**
@@ -29,6 +31,10 @@ The calendar, prayer rope and clock work offline. The map needs a connection. Li
 ```sh
 xattr -cr /Applications/Synaxarion.app
 ```
+
+## Install on Windows or Linux
+
+From the same release, take the `.exe` or `.msi` for Windows, or the `.AppImage` or `.deb` for Linux. The apps are not signed, so Windows may warn before running: press **More info**, then **Run anyway**. These two builds are new and less tested than the Mac one.
 
 ## Build it yourself
 

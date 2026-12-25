@@ -127,7 +127,7 @@
   <div id="loading" class="box" role="status" hidden><i></i><span data-el="ΑΝΑΒΟΥΝ ΤΑ ΚΑΝΤΗΛΙΑ…">LIGHTING THE LAMPS…</span></div>
   <div id="views"><button data-v="38.4,23.9,1" data-el="ΕΛΛΑΔΑ">GREECE</button><button data-v="40.25,24.2,6" data-el="ΑΘΩΣ">ATHOS</button><button data-v="39.72,21.63,11" data-el="ΜΕΤΕΩΡΑ">METEORA</button><button data-v="39.624,19.921,14" data-el="ΚΕΡΚΥΡΑ">CORFU</button><button id="nearby" data-el="ΚΟΝΤΑ ΜΟΥ">NEAR ME</button></div>
   <div id="near" class="box" hidden></div>
-  <div id="legend" class="box"><span id="status"></span><br><span class="dim"><canvas id="k-monastery" width="44" height="36"></canvas> <span data-el="μοναστήρι">monastery</span> &nbsp; <canvas id="k-church" width="36" height="36"></canvas> <span data-el="ναός">church</span><br><span data-el="χρυσή λάμψη: το όνομά του ταιριάζει με τη σημερινή γιορτή ή τους αγίους (εικασία από το όνομα)">gold glow: its name matches today's feast or saints (a guess from the name)</span><br><span data-el="Ναοί © συντελεστές του OpenStreetMap, ODbL">Churches © OpenStreetMap contributors, ODbL</span></span></div>
+  <div id="legend" class="box"><span id="status"></span><br><button id="all" style="margin:6px 0"></button><div id="all-note" class="dim"></div><span class="dim"><canvas id="k-monastery" width="44" height="36"></canvas> <span data-el="μοναστήρι">monastery</span> &nbsp; <canvas id="k-church" width="36" height="36"></canvas> <span data-el="ναός">church</span><br><span data-el="χρυσή λάμψη: το όνομά του ταιριάζει με τη σημερινή γιορτή ή τους αγίους (εικασία από το όνομα)">gold glow: its name matches today's feast or saints (a guess from the name)</span><br><span data-el="Ναοί © συντελεστές του OpenStreetMap, ODbL">Churches © OpenStreetMap contributors, ODbL</span></span></div>
 </main>
 
 <script>
@@ -299,7 +299,7 @@ let g = canvas.getContext('2d');
 // Draws an icon somewhere other than the map.
 const icon = (context, draw) => { const map = g; g = context; draw(); g = map; };
 const view = { lat:38.4, lon:23.9, zoom:1 };
-let land = [], churches = [], coast = [], hits = [], picked = null, timer = null;
+let land = [], churches = [], coast = [], shore = [], hits = [], picked = null, timer = null;
 const scale = () => Math.min(innerWidth/13, innerHeight/8.5) * view.zoom;
 const project = (lon, lat) => [innerWidth/2 + (lon - view.lon)*scale()*.78, innerHeight/2 - (lat - view.lat)*scale()];
 const inverse = (x, y) => [view.lat - (y - innerHeight/2)/scale(), view.lon + (x - innerWidth/2)/(scale()*.78)];
@@ -331,6 +331,12 @@ function paint() {
     g.beginPath(); shape.p.forEach(([lon, lat], i) => { const [x, y] = project(lon, lat); i ? g.lineTo(x, y) : g.moveTo(x, y); });
     g.closePath(); g.fillStyle = '#101630'; g.fill(); g.strokeStyle = '#2c5270'; g.stroke();
   }
+  if (real && shore.length) {
+    // All rings as one shape, so that lagoons stay water.
+    g.beginPath();
+    for (const ring of shore) { ring.forEach(([lon, lat], i) => { const [x, y] = project(lon, lat); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); }
+    g.fillStyle = '#101630'; g.fill();
+  }
   if (real) {
     g.strokeStyle = '#4fa8d8'; g.lineWidth = 1.5;
     for (const line of coast) {
@@ -338,8 +344,7 @@ function paint() {
     }
   }
   hits = [];
-  const stems = today?.stems || [];
-  const marked = churches.map(c => ({ c, lit: stems.some(s => plain(c.name).includes(s)) })).sort((a, b) => a.lit - b.lit);
+  const marked = churches.map(c => ({ c, lit: isLit(c) })).sort((a, b) => a.lit - b.lit);
   for (const { c, lit } of marked) {
     const [x, y] = project(c.lon, c.lat);
     if (x < -20 || y < -20 || x > innerWidth + 20 || y > innerHeight + 20) continue;
@@ -347,6 +352,10 @@ function paint() {
     // Smaller in the wide view, where they crowd together.
     const size = Math.max(3.5, Math.min(8, 3 + view.zoom*.35)) * (lit ? 1.35 : 1);
     (c.monastery ? monastery : church)(x, y, size, lit ? '#ffcf6b' : c.monastery ? '#b98cff' : '#6ee7f5');
+    if (marks[markKey(c)]?.parish) {
+      g.shadowBlur = 0; g.strokeStyle = '#ff3da8'; g.lineWidth = 2;
+      g.beginPath(); g.arc(x, y, size*2.1, 0, 7); g.stroke();
+    }
     hits.push({ x, y, c, lit });
   }
   g.shadowBlur = 0;
@@ -367,9 +376,10 @@ async function ask() {
   const found = await get(`api/churches?area=${[s, w, n, e].map(v => v.toFixed(3)).join(',')}`)
     .catch(() => ({ error: 'Could not load the map data.' }));
   if (turn !== mapTurn) return; // the map has moved on since
-  if (found.list) { churches = found.list; coast = found.coast || []; }
+  if (found.list) { churches = found.list; coast = found.coast || []; shore = found.land || []; }
   $('loading').hidden = !found.pending;
   $('status').textContent = found.wide ? t('Zoom in to light the churches.', 'Ζουμάρετε για να ανάψουν οι ναοί.')
+    : found.error && found.list ? t(`${found.list.length} shown from saved data`, `${found.list.length} από τα αποθηκευμένα`)
     : found.error ? trouble(found.error)
     : found.pending ? t('Loading this area…', 'Φόρτωση της περιοχής…')
     : `${found.list.length} ${found.near ? t('churches and monasteries', 'ναοί και μοναστήρια') : t('monasteries · zoom in for churches', 'μοναστήρια · ζουμάρετε για ναούς')}`;
@@ -395,7 +405,7 @@ async function search() {
     row.onclick = () => {
       $('hits').hidden = true; $('q').blur();
       Object.assign(view, { lat:c.lat, lon:c.lon, zoom:Math.max(view.zoom, 30) });
-      select(c, (today?.stems || []).some(s => plain(c.name).includes(s)));
+      select(c, isLit(c));
       churches = [c, ...churches.filter(o => o.lat !== c.lat || o.lon !== c.lon)];
       moved();
     };
@@ -412,6 +422,21 @@ $('q').onkeydown = e => {
 };
 canvas.addEventListener('pointerdown', () => { $('hits').hidden = true; $('q').blur(); });
 
+// A copy of every church in Greece, for search and near me without waiting.
+async function greece(start) {
+  const s = await get('api/greece' + (start ? '?download=1' : '')).catch(() => null);
+  if (!s) return;
+  $('all').textContent = s.busy ? t('DOWNLOADING…', 'ΓΙΝΕΤΑΙ ΛΗΨΗ…') : s.count ? t('UPDATE GREECE', 'ΕΝΗΜΕΡΩΣΗ ΕΛΛΑΔΑΣ') : t('DOWNLOAD ALL OF GREECE', 'ΛΗΨΗ ΟΛΗΣ ΤΗΣ ΕΛΛΑΔΑΣ');
+  $('all').disabled = s.busy;
+  $('all-note').textContent = s.error ? trouble(s.error)
+    : s.busy ? t('This can take a few minutes.', 'Μπορεί να πάρει μερικά λεπτά.')
+    : s.count ? t(`${s.count} churches saved on this computer`, `${s.count} ναοί αποθηκευμένοι στον υπολογιστή`) : '';
+  if (s.busy) setTimeout(greece, 3000);
+  else if (start === undefined && s.count) ask();
+}
+$('all').onclick = () => greece(true);
+greece(false);
+
 // Celebrating near me: the churches around home whose name matches today.
 let home = null, choosing = false, looking = null;
 try { home = JSON.parse(localStorage.getItem('home')); } catch (e) {}
@@ -423,10 +448,45 @@ const directions = c => {
   if (desktop) get('api/directions?at=' + at);
   else window.open(`https://www.openstreetmap.org/?mlat=${c.lat}&mlon=${c.lon}#map=17/${c.lat}/${c.lon}`, '_blank', 'noopener');
 };
+// What you have told the app about a church: that it is your parish, or its
+// real feast day, which then replaces the guess from its name.
+let marks = {};
+try { marks = JSON.parse(localStorage.getItem('marks')) || {}; } catch (e) {}
+const markKey = c => `${c.lat.toFixed(5)},${c.lon.toFixed(5)}`;
+const dayMonth = date => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
+function isLit(c) {
+  const feastDay = marks[markKey(c)]?.feast;
+  if (feastDay) return today != null && feastDay === dayMonth(today.date);
+  return (today?.stems || []).some(s => plain(c.name).includes(s));
+}
+function mark(c, change) {
+  const key = markKey(c), now = { name:c.name, ...marks[key], ...change };
+  if (now.parish || now.feast) marks[key] = now; else delete marks[key];
+  try { localStorage.setItem('marks', JSON.stringify(marks)); } catch (e) {}
+  paint(); select(c, isLit(c)); near();
+}
+// The parish ring, and a date to set right.
+function marking(c) {
+  const box = el('div'), known = marks[markKey(c)] || {};
+  const parish = el('button', t('MY PARISH', 'Η ΕΝΟΡΙΑ ΜΟΥ'), known.parish ? 'on' : '');
+  parish.onclick = () => mark(c, { parish:!known.parish });
+  const date = el('input'); date.value = known.feast || ''; date.placeholder = t('feast DD/MM', 'γιορτή ΗΗ/ΜΜ'); date.style.width = '130px';
+  const save = el('button', t('SAVE', 'ΟΚ'));
+  save.onclick = () => {
+    const m = date.value.trim().match(/^(\d{1,2})\/(\d{1,2})$/);
+    if (date.value.trim() && !(m && m[1] >= 1 && m[1] <= 31 && m[2] >= 1 && m[2] <= 12)) { date.style.borderColor = '#ff3da8'; return; }
+    mark(c, { feast:m ? `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}` : '' });
+  };
+  date.onkeydown = e => { if (e.key === 'Enter') save.click(); };
+  const row = el('div'); row.style.marginTop = '8px'; row.append(date, ' ', save);
+  box.style.marginTop = '8px'; box.append(parish, row);
+  return box;
+}
+
 function select(c, lit) {
   $('picked').hidden = false;
   const go = el('button', t('DIRECTIONS', 'ΟΔΗΓΙΕΣ')); go.onclick = () => directions(c);
-  $('picked').replaceChildren(el('h2', c.monastery ? t('MONASTERY', 'ΜΟΝΑΣΤΗΡΙ') : t('CHURCH', 'ΝΑΟΣ')), el('div', c.name || t('no name on the map', 'χωρίς όνομα στον χάρτη')), el('div', lit ? t('celebrating today', 'γιορτάζει σήμερα') : '', 'dim'), go);
+  $('picked').replaceChildren(el('h2', c.monastery ? t('MONASTERY', 'ΜΟΝΑΣΤΗΡΙ') : t('CHURCH', 'ΝΑΟΣ')), el('div', c.name || t('no name on the map', 'χωρίς όνομα στον χάρτη')), el('div', lit ? t('celebrating today', 'γιορτάζει σήμερα') : '', 'dim'), go, marking(c));
 }
 function chooseHome() {
   choosing = true; clearTimeout(looking);
@@ -439,9 +499,8 @@ async function near() {
   const found = await get(`api/churches?area=${[lat - .23, lon - .3, lat + .23, lon + .3].map(v => v.toFixed(3)).join(',')}`)
     .catch(() => ({ error: 'Could not load the map data.' }));
   if ($('near').hidden || choosing || home[0] !== lat || home[1] !== lon) return;
-  const stems = today?.stems || [];
   const all = (found.list || [])
-    .map(c => ({ c, d: km(home, [c.lat, c.lon]), lit: stems.some(s => plain(c.name).includes(s)) }))
+    .map(c => ({ c, d: km(home, [c.lat, c.lon]), lit: isLit(c) }))
     .filter(x => x.d <= RANGE).sort((a, b) => a.d - b.d);
   const lit = all.filter(x => x.lit);
   const list = lit.length ? lit.slice(0, 12) : all.filter(x => x.c.name).slice(0, 5);
@@ -777,6 +836,12 @@ async function remind(now = new Date()) {
     const [first] = await get(`api/find?date=${day}&name=${encodeURIComponent(name)}`);
     if (first?.in === 0) await once('name ' + name, day, t('Name day today', 'Γιορτή σήμερα'), t(`${name} celebrates today.`, `${name}: γιορτάζει σήμερα.`));
     if (first?.in === 1 && hour >= 18) await once('eve ' + name, day, t('Name day tomorrow', 'Γιορτή αύριο'), t(`${name} celebrates tomorrow.`, `${name}: γιορτάζει αύριο.`));
+  }
+  // Your parish's feast, if you have given its date.
+  for (const [key, m] of Object.entries(marks)) {
+    if (!m.parish || !m.feast) continue;
+    if (m.feast === dayMonth(day)) await once('parish ' + key, day, t('Your parish celebrates today', 'Η ενορία σας γιορτάζει σήμερα'), m.name || '');
+    else if (hour >= 18 && m.feast === dayMonth(iso(next))) await once('parish eve ' + key, day, t('Your parish celebrates tomorrow', 'Η ενορία σας γιορτάζει αύριο'), m.name || '');
   }
   if (hour < 18) return;
   const [a, b] = await Promise.all([get('api/day?date=' + day), get('api/day?date=' + iso(next))]);

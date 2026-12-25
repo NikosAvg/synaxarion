@@ -2,6 +2,7 @@
 
 pub mod calendar;
 pub mod churches;
+pub mod land;
 
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -18,6 +19,10 @@ struct Churches {
     busy: bool,
     ready: BTreeMap<String, Value>,
     failed: BTreeMap<String, (u64, String)>,
+    /// All of Greece, once downloaded.
+    greece: Option<Arc<Value>>,
+    greece_busy: bool,
+    greece_error: Option<String>,
 }
 
 #[derive(Clone)]
@@ -58,8 +63,15 @@ fn with(area: Option<&Value>, mut reply: Value) -> Value {
     if let Some(area) = area {
         reply["list"] = area["list"].clone();
         reply["coast"] = area["coast"].clone();
+        reply["land"] = area["land"].clone();
     }
     reply
+}
+
+/// Adds the filled land to a fetched area.
+fn filled(mut area: Value, b: churches::Box4) -> Value {
+    area["land"] = land::land(&area["coast"], b);
+    area
 }
 
 /// Turns %XX escapes back into text, for Greek names in the address.
@@ -95,7 +107,70 @@ impl Engine {
         Engine { home: Arc::new(home), demo, churches: Default::default() }
     }
 
+    /// The downloaded list of all Greece, read from disk the first time.
+    fn greece(&self) -> Option<Arc<Value>> {
+        let mut state = self.churches.lock().unwrap();
+        if state.greece.is_none() && !self.demo {
+            let saved: Option<Value> = std::fs::read(self.home.join("greece.json")).ok().and_then(|b| serde_json::from_slice(&b).ok());
+            state.greece = saved.map(Arc::new);
+        }
+        state.greece.clone()
+    }
+
+    /// What is downloaded, after starting a download if asked to.
+    fn download(&self, start: bool) -> Value {
+        let have = self.greece();
+        let mut state = self.churches.lock().unwrap();
+        if start && !state.greece_busy && !self.demo {
+            state.greece_busy = true;
+            state.greece_error = None;
+            let engine = self.clone();
+            std::thread::spawn(move || {
+                let result = churches::fetch_greece().and_then(|all| {
+                    // An empty answer must not replace a good copy.
+                    if all["list"].as_array().is_none_or(Vec::is_empty) {
+                        return Err("the map server sent nothing".to_string());
+                    }
+                    std::fs::create_dir_all(&*engine.home).and_then(|()| std::fs::write(engine.home.join("greece.json"), all.to_string())).map_err(|e| format!("could not save: {e}"))?;
+                    Ok(all)
+                });
+                let mut state = engine.churches.lock().unwrap();
+                state.greece_busy = false;
+                match result {
+                    Ok(all) => state.greece = Some(Arc::new(all)),
+                    Err(error) => state.greece_error = Some(error),
+                }
+            });
+        }
+        let count = have.as_ref().and_then(|all| all["list"].as_array().map(Vec::len));
+        json!({"count": count, "busy": state.greece_busy, "error": state.greece_error})
+    }
+
+    /// The churches of a view: the fresh list of its area, or else what the
+    /// downloaded copy of Greece has there.
     fn churches(&self, view: &str) -> Value {
+        let mut reply = self.area(view);
+        if reply["list"].is_null() {
+            if let (Some((b, near)), Some(all)) = (churches::request(view), self.greece()) {
+                let here: Vec<Value> = all["list"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter(|c| {
+                        let (Some(lat), Some(lon)) = (c["lat"].as_f64(), c["lon"].as_f64()) else { return false };
+                        lat >= b.south && lat <= b.north && lon >= b.west && lon <= b.east && (near || c["monastery"] == true)
+                    })
+                    .cloned()
+                    .collect();
+                if !here.is_empty() {
+                    reply["list"] = here.into();
+                }
+            }
+        }
+        reply
+    }
+
+    fn area(&self, view: &str) -> Value {
         if self.demo {
             return json!({"list": demo_list(), "near": false});
         }
@@ -110,8 +185,10 @@ impl Engine {
         let cached: Option<Value> = std::fs::read(&file).ok().and_then(|b| serde_json::from_slice(&b).ok());
         if fresh {
             if let Some(list) = &cached {
-                state.ready.insert(key, list.clone());
-                return with(Some(list), json!({"near": near}));
+                let list = filled(list.clone(), area);
+                let reply = with(Some(&list), json!({"near": near}));
+                state.ready.insert(key, list);
+                return reply;
             }
         }
         if let Some((at, error)) = state.failed.get(&key) {
@@ -135,7 +212,7 @@ impl Engine {
                             state.ready.clear();
                         }
                         state.failed.remove(&key);
-                        state.ready.insert(key, list);
+                        state.ready.insert(key, filled(list, area));
                     }
                     Err(error) => {
                         state.failed.insert(key, (now(), error));
@@ -168,7 +245,7 @@ impl Engine {
         }
         for entry in std::fs::read_dir(&*self.home).into_iter().flatten().flatten() {
             let name = entry.file_name();
-            if !self.demo && name.to_string_lossy().starts_with("map_") {
+            if !self.demo && (name == "greece.json" || name.to_string_lossy().starts_with("map_")) {
                 if let Some(area) = std::fs::read(entry.path()).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok()) {
                     take(&area["list"]);
                 }
@@ -201,6 +278,7 @@ impl Engine {
                 _ => bad(),
             },
             "/api/search" => json_answer(self.search(&decode(value(query, "q").unwrap_or("")))),
+            "/api/greece" => json_answer(self.download(value(query, "download") == Some("1"))),
             "/api/churches" => json_answer(self.churches(&decode(value(query, "area").unwrap_or("")))),
             _ => (404, "text/plain", b"not found".to_vec()),
         };
@@ -238,6 +316,11 @@ mod tests {
         assert_eq!(engine.search("σπυριδων αγιος").as_array().unwrap().len(), 1);
         assert_eq!(engine.search("Νικόλαος"), json!([]));
         assert_eq!(engine.search("α"), json!([]));
+        // The downloaded copy of Greece serves the map and the search.
+        let all = json!({"list": [{"name": "Άγιος Νικόλαος", "lat": 39.61, "lon": 19.91, "monastery": false}]});
+        std::fs::write(home.join("greece.json"), all.to_string()).unwrap();
+        assert_eq!(engine.download(false)["count"], 1);
+        assert_eq!(engine.search("Νικόλαος").as_array().unwrap().len(), 1);
         std::fs::remove_dir_all(home).unwrap();
     }
 }
