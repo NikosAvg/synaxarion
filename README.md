@@ -11,6 +11,7 @@ Lives of the saints are not included yet: there is no source for them in Greek t
 - **Κομποσκοίνι:** a prayer rope of 33, 50 or 100 knots. Press space for the next knot. It works offline, with an optional sound.
 - **Church search:** find a church by name among the areas you have already opened on the map.
 - **Reminders:** a notification for the name days of your people, and the evening before a fast begins. They arrive while the app is open.
+- **Seasons:** the colours change for Great Lent, Pascha and Christmas. Press the Pascha line to jump ahead and see it.
 - **Ελληνικά / English:** one button, bottom right, switches the app's text. Church names stay as OpenStreetMap has them.
 
 ## Run

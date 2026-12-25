@@ -131,6 +131,21 @@ pub fn fasting(at: i64) -> (&'static str, &'static str) {
     (NONE, "")
 }
 
+/// The season of the church year that sets the app's colours.
+pub fn season(at: i64) -> &'static str {
+    let (y, m, d) = civil(at);
+    let e = at - pascha(y);
+    if (-48..0).contains(&e) {
+        "lent" // Great Lent and Holy Week
+    } else if (0..39).contains(&e) {
+        "pascha" // until the Ascension
+    } else if (m == 12 && d >= 25) || (m == 1 && d <= 6) {
+        "christmas"
+    } else {
+        "ordinary"
+    }
+}
+
 /// A name-day date such as "23/04" in a given year. Saint George and Saint
 /// Mark move into Bright Week when they would fall before Pascha.
 fn name_date(y: i64, date: &str) -> Option<i64> {
@@ -304,6 +319,7 @@ pub fn about(at: i64) -> Value {
         "date": iso(at),
         "weekday": weekday(at),
         "tone": tone(at),
+        "season": season(at),
         "fast": level,
         "why": why,
         "feasts": feasts(at).iter().map(|f| f.0).collect::<Vec<_>>(),
@@ -348,6 +364,14 @@ mod tests {
         assert_eq!(f(2026, 8, 6), "Fish allowed");
         assert_eq!(f(2026, 11, 17), "Fish allowed");
         assert_eq!(f(2026, 11, 18), "Fast");
+    }
+
+    #[test]
+    fn knows_the_seasons() {
+        let p = pascha(2027);
+        assert_eq!([p - 49, p - 48, p - 1, p, p + 38, p + 39].map(season), ["ordinary", "lent", "lent", "pascha", "pascha", "ordinary"]);
+        assert_eq!(season(day(2026, 12, 25)), "christmas");
+        assert_eq!(season(day(2027, 1, 7)), "ordinary");
     }
 
     #[test]
