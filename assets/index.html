@@ -16,7 +16,7 @@
   .box { border:1px solid var(--line); background:var(--panel); padding:14px 16px }
   .dim { color:var(--dim) }
   #today { height:calc(100vh - 56px); margin-top:56px; overflow-y:auto; padding:8px 16px 32px }
-  #grid { max-width:1080px; margin:0 auto; display:grid; grid-template-columns:1.4fr 1fr; gap:12px; align-items:start }
+  #grid { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr); gap:12px; align-items:start }
   #grid > div { display:flex; flex-direction:column; gap:12px }
   #date { font-size:22px; color:var(--gold); text-shadow:0 0 14px rgba(255,207,107,.6) }
   #feasts { font-size:20px; margin:6px 0 }
@@ -53,7 +53,7 @@
   #hits .row { cursor:pointer } #hits .row span:first-child { flex:1 }
   #lang { position:fixed; right:12px; bottom:12px; z-index:3 }
   .jump { cursor:pointer; text-decoration:underline dotted }
-  #dial { width:190px; filter:drop-shadow(0 0 8px rgba(255,207,107,.35)) }
+  #dial { width:150px; filter:drop-shadow(0 0 8px rgba(255,207,107,.35)) }
   #dial circle { fill:none; stroke:var(--line); stroke-width:2 }
   #dial line { stroke:var(--gold); stroke-linecap:round } #dial line.minute { stroke:var(--cyan) }
   #dial text { fill:var(--gold); font-size:13px; text-anchor:middle; dominant-baseline:central; font-family:inherit }
@@ -62,8 +62,15 @@
   #count b { display:block; font-size:34px; font-weight:normal } #count small { color:var(--dim); text-shadow:none }
   #count .risen { font-size:28px }
   #holy .row { text-align:left } #holy .row.now { color:var(--gold); border-bottom-color:var(--gold) } #holy .row.past { opacity:.4 }
+  button.name { cursor:pointer; font:inherit; color:inherit; background:none; padding:1px 8px } button.name small { color:var(--dim); margin-left:6px }
+  button.name.mine { color:var(--gold); border-color:var(--gold) } button.name.open { border-color:var(--cyan); color:var(--cyan) }
+  #forms:not(:empty) { margin-top:8px; padding-top:8px; border-top:1px solid var(--line) }
+  #week .row { justify-content:flex-start; white-space:nowrap } #week .row span:first-child { width:86px; flex:none }
+  #week .row span:nth-child(2) { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis }
+  #ahead { margin-top:10px; padding-top:8px; border-top:1px solid var(--line) }
   [hidden] { display:none !important }
-  @media (max-width:860px) { #grid { grid-template-columns:1fr } }
+  @media (max-width:1040px) { #grid { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) } #grid > div:last-child { grid-column:1 / -1 } }
+  @media (max-width:700px) { #grid { grid-template-columns:minmax(0,1fr) } }
 </style>
 <nav><button id="tab-today" class="on" data-el="ΣΥΝΑΞΑΡΙ">SYNAXARION</button><button id="tab-map">LUMEN GRID</button><button id="tab-rope" data-el="ΚΟΜΠΟΣΚΟΙΝΙ">PRAYER ROPE</button></nav>
 
@@ -88,17 +95,20 @@
     <section class="box"><h2 data-el="Η ΕΒΔΟΜΑΔΑ ΠΟΥ ΕΡΧΕΤΑΙ">THE WEEK AHEAD</h2><div id="week"></div></section>
   </div>
   <div>
-    <section class="box" style="text-align:center"><h2 data-el="ΩΣ ΤΟ ΠΑΣΧΑ">UNTIL PASCHA</h2><div id="count"></div><div id="holy"></div></section>
-    <section class="box"><h2 data-el="ΠΡΟΣΕΧΩΣ">AHEAD</h2><div id="ahead"></div></section>
+    <section class="box" style="text-align:center"><h2 data-el="ΩΣ ΤΟ ΠΑΣΧΑ">UNTIL PASCHA</h2><div id="count"></div><div id="holy"></div><div id="ahead"></div></section>
+    
+    
+    <section class="box" style="text-align:center"><h2 data-el="ΒΥΖΑΝΤΙΝΗ ΩΡΑ">BYZANTINE TIME</h2>
+      <svg id="dial" viewBox="-110 -110 220 220" role="img"></svg>
+      <div id="byz"></div><div id="sunset" class="dim"></div>
+    </section>
+    </div>
+  <div>
     <section class="box"><h2 data-el="ΟΙ ΔΙΚΟΙ ΜΟΥ">MY PEOPLE</h2>
       <input id="person" placeholder="a name, e.g. Μαρία" data-el-placeholder="ένα όνομα, π.χ. Μαρία" autocomplete="off" style="width:100%">
       <div id="found"></div><div id="people"></div>
       <button id="remind" style="margin-top:8px"></button>
       <div id="remind-note" class="dim" hidden></div>
-    </section>
-    <section class="box" style="text-align:center"><h2 data-el="ΒΥΖΑΝΤΙΝΗ ΩΡΑ">BYZANTINE TIME</h2>
-      <svg id="dial" viewBox="-110 -110 220 220" role="img"></svg>
-      <div id="byz"></div><div id="sunset" class="dim"></div>
     </section>
     <section class="box"><h2 data-el="ΚΑΜΠΑΝΕΣ">BELLS</h2>
       <button id="ring" data-el="ΚΑΜΠΑΝΕΣ">BELLS</button> <button id="wood" data-el="ΣΗΜΑΝΤΡΟ">SEMANTRON</button>
@@ -185,6 +195,31 @@ function chips(group) {
   return box;
 }
 
+// One chip for each group of names, your own people first and then the groups
+// with the most forms. Press a chip to see the other forms.
+function drawNames(groups) {
+  const forms = el('div'); forms.id = 'forms';
+  const short_ = groups.filter(g => g.length < 60).sort((a, b) => b.some(mine) - a.some(mine) || b.length - a.length);
+  const main = short_.map(g => {
+    const yours = g.find(mine);
+    if (g.length === 1) return el('span', g[0], yours ? 'name mine' : 'name');
+    const chip = el('button', yours || g[0], yours ? 'name mine' : 'name');
+    chip.append(el('small', `+${g.length - 1}`));
+    chip.onclick = () => {
+      const open = !chip.classList.contains('open');
+      for (const other of $('names').querySelectorAll('.open')) other.classList.remove('open');
+      chip.classList.toggle('open', open);
+      forms.replaceChildren(...(open ? [chips(g)] : []));
+    };
+    return chip;
+  });
+  const long_ = groups.filter(g => g.length >= 60).map(g => {
+    const more = el('details'); more.append(el('summary', t(`${g.length} names with no saint's day of their own`, `${g.length} ονόματα χωρίς δική τους γιορτή`)), chips(g)); more.open = g.some(mine);
+    return more;
+  });
+  $('names').replaceChildren(...main, forms, ...long_);
+}
+
 function draw() {
   const d = shown;
   document.body.dataset.season = d.season;
@@ -193,15 +228,12 @@ function draw() {
   $('feasts').textContent = d.feasts.map(feast).join(' · ');
   $('fast').textContent = d.why ? `${fast(d.fast)} · ${fast(d.why)}` : fast(d.fast);
   $('tone').textContent = d.tone ? t(`Tone ${d.tone} of 8`, `Ήχος ${d.tone} από 8`) : '';
-  $('names').replaceChildren(...d.names.map(g => {
-    if (g.length < 60) return chips(g);
-    const more = el('details'); more.append(el('summary', t(`${g.length} names with no saint's day of their own`, `${g.length} ονόματα χωρίς δική τους γιορτή`)), chips(g)); more.open = g.some(mine);
-    return more;
-  }));
+  drawNames(d.names);
   if (!d.names.length) $('names').append(el('span', t('none listed', 'καμία'), 'dim'));
   $('week').replaceChildren(...d.week.map(w => {
     const row = el('div', '', 'row');
     const what = [...w.feasts.map(feast), w.names.slice(0, 4).join(', ')].filter(Boolean).join(' · ');
+    row.title = what; // the whole line, if it was cut short
     row.append(el('span', `${WEEKDAYS[w.weekday].slice(0, 3)} ${short(w.date)}`), el('span', what), el('span', fast(w.fast), 'dim'));
     return row;
   }));

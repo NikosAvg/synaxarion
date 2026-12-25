@@ -8,7 +8,8 @@ Three tabs sit at the top. The button at the bottom right switches between Engli
 
 - **◀ ▶** move a day back or forward, and **TODAY** returns.
 - The card shows the feast, the fast and why, and the tone of the week.
-- **Name days** lists who celebrates. Your own people are highlighted in gold.
+- **Name days** shows one name for each group, with the number of other forms. Press it to see them. Your own people come first, in gold.
+- In **the week ahead**, rest the pointer on a line to read all of it.
 - **Until Pascha** counts down to the midnight of the Resurrection. In Holy Week it lists each day.
 - Press the underlined **Pascha** line under *Ahead* to jump to Easter Sunday.
 
@@ -19,8 +20,6 @@ Type a name in Greek, such as `Μαρία`, and press **+**. The list shows when
 **Reminders** sends a notification for their name days (on the day from 09:00, and the evening before from 18:00) and on the evening before a fast begins. The app must be open. If nothing appears, allow Synaxarion under *System Settings → Notifications*.
 
 ## Clock and bells
-
-![Byzantine time and bells](images/clock-bells.png)
 
 - **Byzantine time** counts the hours since sunset, as on Mount Athos. It uses your home if you set one, and Mount Athos otherwise. Hills can bring your real sunset earlier.
 - **Bells** and **Semantron** play a synthesized sound. Pressing the candle rings the bells.

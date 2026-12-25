@@ -6,7 +6,7 @@ license = "MIT"
 
 [dependencies]
 synaxarion = { path = ".." }
-tauri = { version = "2" }
+tauri = { version = "2", features = [] }
 tauri-plugin-notification = "2"
 
 [build-dependencies]
