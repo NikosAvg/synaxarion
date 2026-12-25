@@ -8,6 +8,8 @@ A desktop app for the day in the Orthodox church year, as kept in Greece, with a
 - **Near me:** set your home on the map to list the churches within 25 km that are celebrating today, with distance and directions. Home stays on your computer; the churches around it are asked from OpenStreetMap.
 
 Lives of the saints are not included yet: there is no source for them in Greek that this project has permission to reuse.
+- **Κομποσκοίνι:** a prayer rope of 33, 50 or 100 knots. Press space for the next knot. It works offline, with an optional sound.
+- **Ελληνικά / English:** one button, bottom right, switches the app's text. Church names stay as OpenStreetMap has them.
 
 ## Run
 
