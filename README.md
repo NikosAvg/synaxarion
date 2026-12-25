@@ -9,6 +9,7 @@ A desktop app for the day in the Orthodox church year, as kept in Greece, with a
 
 Lives of the saints are not included yet: there is no source for them in Greek that this project has permission to reuse.
 - **Κομποσκοίνι:** a prayer rope of 33, 50 or 100 knots. Press space for the next knot. It works offline, with an optional sound.
+- **Church search:** find a church by name among the areas you have already opened on the map.
 - **Ελληνικά / English:** one button, bottom right, switches the app's text. Church names stay as OpenStreetMap has them.
 
 ## Run

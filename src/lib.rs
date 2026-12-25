@@ -27,6 +27,18 @@ pub struct Engine {
     churches: Arc<Mutex<Churches>>,
 }
 
+/// Sample churches for the demo.
+fn demo_list() -> Value {
+    json!([
+        {"name": "Άγιος Σπυρίδων", "lat": 39.625, "lon": 19.922, "monastery": false},
+        {"name": "Άγιος Νικόλαος", "lat": 39.66, "lon": 20.85, "monastery": false},
+        {"name": "Ναός Χριστού Γεννήσεως", "lat": 37.98, "lon": 23.73, "monastery": false},
+        {"name": "Ιερά Μονή Βατοπαιδίου", "lat": 40.317, "lon": 24.211, "monastery": true},
+        {"name": "Ιερά Μονή Μεγάλου Μετεώρου", "lat": 39.726, "lon": 21.626, "monastery": true}
+            
+    ])
+}
+
 pub struct Answer {
     pub status: u16,
     pub kind: &'static str,
@@ -85,13 +97,7 @@ impl Engine {
 
     fn churches(&self, view: &str) -> Value {
         if self.demo {
-            return json!({"list": [
-                {"name": "Άγιος Σπυρίδων", "lat": 39.625, "lon": 19.922, "monastery": false},
-                {"name": "Άγιος Νικόλαος", "lat": 39.66, "lon": 20.85, "monastery": false},
-                {"name": "Ναός Χριστού Γεννήσεως", "lat": 37.98, "lon": 23.73, "monastery": false},
-                {"name": "Ιερά Μονή Βατοπαιδίου", "lat": 40.317, "lon": 24.211, "monastery": true},
-                {"name": "Ιερά Μονή Μεγάλου Μετεώρου", "lat": 39.726, "lon": 21.626, "monastery": true}
-            ], "near": false});
+            return json!({"list": demo_list(), "near": false});
         }
         let Some((area, near)) = churches::request(view) else { return json!({"wide": true}) };
         let key = format!("{}_{}_{}_{}_{}", area.south, area.west, area.north, area.east, u8::from(near));
@@ -140,6 +146,37 @@ impl Engine {
         with(cached.as_ref(), json!({"pending": true, "near": near}))
     }
 
+    /// Churches whose name holds every word asked for, among the areas the map
+    /// has already loaded. Accents and capitals do not matter.
+    fn search(&self, text: &str) -> Value {
+        let want = calendar::plain(text);
+        let words: Vec<&str> = want.split_whitespace().collect();
+        if words.iter().map(|w| w.chars().count()).sum::<usize>() < 3 {
+            return json!([]);
+        }
+        let mut found = BTreeMap::new();
+        let mut take = |list: &Value| {
+            for church in list.as_array().into_iter().flatten() {
+                let name = calendar::plain(church["name"].as_str().unwrap_or(""));
+                if found.len() < 2000 && words.iter().all(|w| name.contains(w)) {
+                    found.insert(format!("{name} {} {}", church["lat"], church["lon"]), church.clone());
+                }
+            }
+        };
+        if self.demo {
+            take(&demo_list());
+        }
+        for entry in std::fs::read_dir(&*self.home).into_iter().flatten().flatten() {
+            let name = entry.file_name();
+            if !self.demo && name.to_string_lossy().starts_with("map_") {
+                if let Some(area) = std::fs::read(entry.path()).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok()) {
+                    take(&area["list"]);
+                }
+            }
+        }
+        found.into_values().collect()
+    }
+
     pub fn handle(&self, url: &str) -> Answer {
         let (path, query) = url.split_once('?').unwrap_or((url, ""));
         let json_answer = |v: Value| (200, "application/json", v.to_string().into_bytes());
@@ -163,6 +200,7 @@ impl Engine {
                 ),
                 _ => bad(),
             },
+            "/api/search" => json_answer(self.search(&decode(value(query, "q").unwrap_or("")))),
             "/api/churches" => json_answer(self.churches(&decode(value(query, "area").unwrap_or("")))),
             _ => (404, "text/plain", b"not found".to_vec()),
         };
@@ -187,5 +225,19 @@ mod tests {
         assert_eq!(engine.handle("/api/day?date=3000-01-01").status, 400);
         assert_eq!(engine.handle("/nothing").status, 404);
         assert!(get("/api/churches?area=34,19,42,30")["list"].is_array());
+    }
+
+    #[test]
+    fn searches_the_loaded_areas() {
+        let home = std::env::temp_dir().join(format!("synaxarion-test-{}", std::process::id()));
+        std::fs::create_dir_all(&home).unwrap();
+        let area = json!({"list": [{"name": "Άγιος Σπυρίδων", "lat": 39.6, "lon": 19.9, "monastery": false}]});
+        std::fs::write(home.join("map_a.json"), area.to_string()).unwrap();
+        std::fs::write(home.join("map_b.json"), area.to_string()).unwrap();
+        let engine = Engine::new(home.clone(), false);
+        assert_eq!(engine.search("σπυριδων αγιος").as_array().unwrap().len(), 1);
+        assert_eq!(engine.search("Νικόλαος"), json!([]));
+        assert_eq!(engine.search("α"), json!([]));
+        std::fs::remove_dir_all(home).unwrap();
     }
 }

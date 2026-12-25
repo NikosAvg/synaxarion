@@ -43,6 +43,10 @@
   #knots text { fill:var(--gold); text-anchor:middle; font-family:inherit }
   #prayer { font-size:20px; color:var(--gold); text-shadow:0 0 14px rgba(255,207,107,.6) }
   #sizes { display:flex; gap:6px; flex-wrap:wrap; justify-content:center }
+  #search { position:fixed; left:12px; top:12px; width:220px; z-index:2 }
+  #q { width:100% }
+  #hits { width:300px; max-height:52vh; overflow-y:auto; padding:8px 12px }
+  #hits .row { cursor:pointer } #hits .row span:first-child { flex:1 }
   #lang { position:fixed; right:12px; bottom:12px; z-index:3 }
   [hidden] { display:none !important }
   @media (max-width:860px) { #grid { grid-template-columns:1fr } }
@@ -82,6 +86,7 @@
 <main id="lumen" hidden>
   <canvas id="map"></canvas>
   <canvas id="glow"></canvas>
+  <div id="search"><input id="q" placeholder="find a church…" data-el-placeholder="εύρεση ναού…" autocomplete="off" spellcheck="false"><div id="hits" class="box" hidden></div></div>
   <div id="picked" class="box" hidden></div>
   <div id="loading" class="box" role="status" hidden><i></i><span data-el="ΑΝΑΒΟΥΝ ΤΑ ΚΑΝΤΗΛΙΑ…">LIGHTING THE LAMPS…</span></div>
   <div id="views"><button data-v="38.4,23.9,1" data-el="ΕΛΛΑΔΑ">GREECE</button><button data-v="40.25,24.2,6" data-el="ΑΘΩΣ">ATHOS</button><button data-v="39.72,21.63,11" data-el="ΜΕΤΕΩΡΑ">METEORA</button><button data-v="39.624,19.921,14" data-el="ΚΕΡΚΥΡΑ">CORFU</button><button id="nearby" data-el="ΚΟΝΤΑ ΜΟΥ">NEAR ME</button></div>
@@ -302,6 +307,38 @@ async function ask() {
 let wait = null;
 // Shows the loader as soon as the map moves; an answer for the old place is dropped.
 const moved = () => { mapTurn++; clearTimeout(timer); $('loading').hidden = false; paint(); clearTimeout(wait); wait = setTimeout(ask, 700); };
+
+// Finding a church by name, nearest to the middle of the view first.
+let typing = null, sought = 0;
+async function search() {
+  const turn = ++sought, text = $('q').value.trim();
+  const found = text ? await get('api/search?q=' + encodeURIComponent(text)).catch(() => []) : [];
+  if (turn !== sought) return;
+  const here = [view.lat, view.lon];
+  const list = found.map(c => ({ c, d: km(here, [c.lat, c.lon]) })).sort((a, b) => a.d - b.d).slice(0, 12);
+  $('hits').hidden = text.length < 3;
+  $('hits').replaceChildren(...list.map(({ c, d }) => {
+    const row = el('div', '', 'row');
+    row.append(el('span', c.name), el('span', `${d < 10 ? d.toFixed(1) : Math.round(d)} ${t('km', 'χλμ')}`, 'dim'));
+    row.onclick = () => {
+      $('hits').hidden = true; $('q').blur();
+      Object.assign(view, { lat:c.lat, lon:c.lon, zoom:Math.max(view.zoom, 30) });
+      select(c, (today?.stems || []).some(s => plain(c.name).includes(s)));
+      churches = [c, ...churches.filter(o => o.lat !== c.lat || o.lon !== c.lon)];
+      moved();
+    };
+    return row;
+  }));
+  if (!list.length) $('hits').append(el('div', t('Nothing in the areas loaded so far. Visit the area on the map first.', 'Τίποτα στις περιοχές που έχουν φορτωθεί. Δείτε πρώτα την περιοχή στον χάρτη.'), 'dim'));
+  else $('hits').append(el('div', t(`${found.length} found in loaded areas`, `${found.length} στις φορτωμένες περιοχές`), 'dim'));
+}
+$('q').oninput = () => { clearTimeout(typing); typing = setTimeout(search, 300); };
+$('q').onfocus = () => { $('picked').hidden = true; if ($('q').value.trim()) search(); };
+$('q').onkeydown = e => {
+  if (e.key === 'Enter') $('hits').querySelector('.row')?.click();
+  if (e.key === 'Escape') { $('q').value = ''; $('hits').hidden = true; $('q').blur(); }
+};
+canvas.addEventListener('pointerdown', () => { $('hits').hidden = true; $('q').blur(); });
 
 // Celebrating near me: the churches around home whose name matches today.
 let home = null, choosing = false, looking = null;
