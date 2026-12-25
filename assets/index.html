@@ -1,0 +1,280 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Synaxarion</title>
+<style>
+  :root { --gold:#ffcf6b; --pink:#ff3da8; --cyan:#6ee7f5; --dim:#7f8bb0 }
+  * { box-sizing:border-box }
+  body { margin:0; background:#06060f; color:#e8e6f4; font:14px/1.5 ui-monospace,Menlo,monospace; height:100vh; overflow:hidden }
+  nav { position:fixed; top:12px; left:50%; transform:translateX(-50%); display:flex; gap:6px; z-index:3 }
+  button, input { font:inherit; color:var(--cyan); background:#0d1022; border:1px solid #2a3358; padding:4px 10px }
+  button { cursor:pointer } button.on { background:#2a2140; border-color:var(--gold); color:var(--gold) }
+  h2 { font-size:12px; letter-spacing:3px; color:var(--pink); margin:0 0 8px }
+  .box { border:1px solid #2a3358; background:rgba(10,12,28,.88); padding:14px 16px }
+  .dim { color:var(--dim) }
+  #today { height:100vh; overflow-y:auto; padding:64px 16px 32px }
+  #grid { max-width:1080px; margin:0 auto; display:grid; grid-template-columns:1.4fr 1fr; gap:12px; align-items:start }
+  #grid > div { display:flex; flex-direction:column; gap:12px }
+  #date { font-size:22px; color:var(--gold); text-shadow:0 0 14px rgba(255,207,107,.6) }
+  #feasts { font-size:20px; margin:6px 0 }
+  .name { display:inline-block; margin:2px 6px 2px 0; padding:1px 8px; border:1px solid #2a3358 }
+  .name.mine { border-color:var(--gold); color:var(--gold); box-shadow:0 0 10px rgba(255,207,107,.5) }
+  .row { display:flex; gap:10px; justify-content:space-between; border-bottom:1px solid #1b2140; padding:4px 0 }
+  summary { cursor:pointer; color:var(--dim) }
+  #candle { float:right; width:10px; height:46px; margin:26px 6px 0 14px; background:linear-gradient(#e9c77d,#8a6a34); position:relative }
+  #candle::before { content:''; position:absolute; left:0; top:-22px; width:10px; height:18px; border-radius:50% 50% 45% 45%;
+    background:radial-gradient(circle at 50% 70%,#fff6c8,#ffb03a 55%,transparent 75%); box-shadow:0 0 30px 12px rgba(255,170,60,.28); animation:flame 1.7s infinite alternate }
+  @keyframes flame { 30% { transform:scale(.9,1.08) } 60% { transform:scale(1.06,.93) } 100% { transform:skewX(3deg) } }
+  #map { position:fixed; inset:0; cursor:grab }
+  #legend { position:fixed; left:12px; bottom:12px; max-width:360px }
+  #picked { position:fixed; left:12px; top:64px; max-width:320px }
+  #views { position:fixed; right:12px; top:12px; display:flex; flex-direction:column; gap:6px }
+  #loading { position:fixed; top:58px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:10px; padding:6px 14px; color:var(--gold); pointer-events:none }
+  #loading i { width:14px; height:14px; border-radius:50%; border:2px solid rgba(255,207,107,.25); border-top-color:var(--gold); animation:spin .8s linear infinite }
+  @keyframes spin { to { transform:rotate(360deg) } }
+  [hidden] { display:none !important }
+  @media (max-width:860px) { #grid { grid-template-columns:1fr } }
+</style>
+<nav><button id="tab-today" class="on">ΣΥΝΑΞΑΡΙ</button><button id="tab-map">LUMEN GRID</button></nav>
+
+<main id="today"><div id="grid">
+  <div>
+    <section class="box">
+      <div id="candle"></div>
+      <button id="prev">◀</button> <button id="now">TODAY</button> <button id="next">▶</button>
+      <div id="date"></div>
+      <div id="feasts"></div>
+      <div id="fast"></div>
+      <div id="tone" class="dim"></div>
+    </section>
+    <section class="box"><h2>NAME DAYS</h2><div id="names"></div></section>
+    <section class="box"><h2>THE WEEK AHEAD</h2><div id="week"></div></section>
+  </div>
+  <div>
+    <section class="box"><h2>AHEAD</h2><div id="ahead"></div></section>
+    <section class="box"><h2>MY PEOPLE</h2>
+      <input id="person" placeholder="a name, e.g. Μαρία" autocomplete="off" style="width:100%">
+      <div id="found"></div><div id="people"></div>
+    </section>
+    <section class="box dim">Fasting follows general Greek practice and varies. Your parish or spiritual father has the last word.<br><br>Name days: alexstyl/Greek-namedays (public domain). Moving and local feasts may differ.</section>
+  </div>
+</div></main>
+
+<main id="lumen" hidden>
+  <canvas id="map"></canvas>
+  <div id="picked" class="box" hidden></div>
+  <div id="loading" class="box" role="status" hidden><i></i>LIGHTING THE LAMPS…</div>
+  <div id="views"><button data-v="38.4,23.9,1">GREECE</button><button data-v="40.25,24.2,6">ATHOS</button><button data-v="39.72,21.63,11">METEORA</button><button data-v="39.624,19.921,14">CORFU</button></div>
+  <div id="legend" class="box"><span id="status"></span><br><span class="dim"><canvas id="k-monastery" width="44" height="36"></canvas> monastery &nbsp; <canvas id="k-church" width="36" height="36"></canvas> church<br>gold glow: its name matches today's feast or saints (a guess from the name)<br>Churches © OpenStreetMap contributors, ODbL</span></div>
+</main>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const el = (tag, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+const WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const long = s => new Date(s + 'T12:00').toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+const short = s => new Date(s + 'T12:00').toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+const days = n => n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`;
+const get = async url => (await fetch(url)).json();
+
+let offset = 0, today = null, shown = null, people = [];
+try { people = JSON.parse(localStorage.getItem('people')) || []; } catch (e) {}
+const keep = () => { try { localStorage.setItem('people', JSON.stringify(people)); } catch (e) {} };
+const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ');
+const mine = name => people.some(p => plain(p) === plain(name));
+
+function chips(group) {
+  const box = el('div');
+  for (const n of group) box.append(el('span', n, mine(n) ? 'name mine' : 'name'));
+  return box;
+}
+
+function draw() {
+  const d = shown;
+  $('date').textContent = `${WEEKDAYS[d.weekday]}, ${long(d.date)}`;
+  $('feasts').textContent = d.feasts.join(' · ');
+  $('fast').textContent = d.why ? `${d.fast} · ${d.why}` : d.fast;
+  $('tone').textContent = d.tone ? `Tone ${d.tone} of 8` : '';
+  $('names').replaceChildren(...d.names.map(g => {
+    if (g.length < 60) return chips(g);
+    const more = el('details'); more.append(el('summary', `${g.length} names with no saint's day of their own`), chips(g)); more.open = g.some(mine);
+    return more;
+  }));
+  if (!d.names.length) $('names').append(el('span', 'none listed', 'dim'));
+  $('week').replaceChildren(...d.week.map(w => {
+    const row = el('div', '', 'row');
+    const what = [...w.feasts, w.names.slice(0, 4).join(', ')].filter(Boolean).join(' · ');
+    row.append(el('span', `${WEEKDAYS[w.weekday].slice(0, 3)} ${short(w.date)}`), el('span', what), el('span', w.fast, 'dim'));
+    return row;
+  }));
+  const ahead = [el('div', `Pascha: ${long(d.pascha.date)} · ${days(d.pascha.in)}`)];
+  if (d.next) ahead.unshift(el('div', `${d.next.name} · ${days(d.next.in)}`));
+  $('ahead').replaceChildren(...ahead);
+}
+
+async function load() {
+  const at = new Date(); at.setHours(12, 0, 0, 0); at.setDate(at.getDate() + offset);
+  const d = await get('api/day?date=' + iso(at));
+  shown = d;
+  if (offset === 0) today = d;
+  draw();
+}
+
+async function listPeople() {
+  const rows = [];
+  for (const name of people) {
+    const [first] = await get(`api/find?date=${iso(new Date())}&name=${encodeURIComponent(name)}`);
+    rows.push({ name, first });
+  }
+  rows.sort((a, b) => (a.first?.in ?? 999) - (b.first?.in ?? 999));
+  $('people').replaceChildren(...rows.map(({ name, first }) => {
+    const row = el('div', '', 'row'), drop = el('button', '×');
+    drop.onclick = () => { people = people.filter(p => p !== name); keep(); listPeople(); draw(); };
+    row.append(el('span', name), el('span', first ? `${short(first.date)} · ${days(first.in)}` : 'not found', 'dim'), drop);
+    return row;
+  }));
+}
+
+let asked = 0;
+$('person').oninput = async () => {
+  const mineNow = ++asked, text = $('person').value;
+  const found = text.trim().length < 2 ? [] : await get(`api/find?date=${iso(new Date())}&name=${encodeURIComponent(text)}`);
+  if (mineNow !== asked) return;
+  $('found').replaceChildren(...found.map(f => {
+    const row = el('div', '', 'row'), add = el('button', '+');
+    add.onclick = () => { if (!mine(f.name)) people.push(f.name); keep(); $('person').value = ''; $('found').replaceChildren(); listPeople(); draw(); };
+    row.append(el('span', f.name), el('span', `${short(f.date)} · ${days(f.in)}`, 'dim'), add);
+    return row;
+  }));
+};
+$('prev').onclick = () => { offset--; load(); };
+$('next').onclick = () => { offset++; load(); };
+$('now').onclick = () => { offset = 0; load(); };
+
+// Lumen Grid.
+const canvas = $('map');
+let g = canvas.getContext('2d');
+// Draws an icon somewhere other than the map.
+const icon = (context, draw) => { const map = g; g = context; draw(); g = map; };
+const view = { lat:38.4, lon:23.9, zoom:1 };
+let land = [], churches = [], coast = [], hits = [], picked = null, timer = null;
+const scale = () => Math.min(innerWidth/13, innerHeight/8.5) * view.zoom;
+const project = (lon, lat) => [innerWidth/2 + (lon - view.lon)*scale()*.78, innerHeight/2 - (lat - view.lat)*scale()];
+const inverse = (x, y) => [view.lat - (y - innerHeight/2)/scale(), view.lon + (x - innerWidth/2)/(scale()*.78)];
+
+// A domed church with its cross, and for a monastery the same dome rising
+// behind a battlemented wall with a gate. `s` is half the width.
+function church(x, y, s, color) {
+  g.fillStyle = g.strokeStyle = color; g.lineWidth = Math.max(1, s*.2);
+  g.beginPath(); g.rect(x - s*.75, y, s*1.5, s); g.arc(x, y, s*.6, Math.PI, 0); g.fill();
+  g.beginPath(); g.moveTo(x, y - s*.55); g.lineTo(x, y - s*1.5); g.moveTo(x - s*.35, y - s*1.15); g.lineTo(x + s*.35, y - s*1.15); g.stroke();
+}
+function monastery(x, y, s, color) {
+  church(x, y - s*.35, s*.8, color);
+  g.beginPath(); g.moveTo(x - s*1.3, y + s);
+  for (const [dx, dy] of [[-1.3,-.1],[-.9,-.1],[-.9,.2],[-.55,.2],[-.55,-.1],[-.2,-.1],[-.2,.2],[.2,.2],[.2,-.1],[.55,-.1],[.55,.2],[.9,.2],[.9,-.1],[1.3,-.1],[1.3,1]]) g.lineTo(x + s*dx, y + s*dy);
+  g.fill();
+  g.fillStyle = '#06060f'; g.beginPath(); g.rect(x - s*.25, y + s*.6, s*.5, s*.42); g.arc(x, y + s*.6, s*.25, Math.PI, 0); g.fill();
+}
+
+function paint() {
+  if ($('lumen').hidden) return;
+  const r = devicePixelRatio || 1;
+  canvas.width = innerWidth*r; canvas.height = innerHeight*r; g.setTransform(r, 0, 0, r, 0, 0);
+  g.fillStyle = '#06060f'; g.fillRect(0, 0, innerWidth, innerHeight);
+  g.lineWidth = 1;
+  // Up close the real coastline replaces the rough bundled map.
+  const real = view.zoom >= 4 && coast.length > 0;
+  for (const shape of real ? [] : land) {
+    g.beginPath(); shape.p.forEach(([lon, lat], i) => { const [x, y] = project(lon, lat); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.closePath(); g.fillStyle = '#101630'; g.fill(); g.strokeStyle = '#2c5270'; g.stroke();
+  }
+  if (real) {
+    g.strokeStyle = '#4fa8d8'; g.lineWidth = 1.5;
+    for (const line of coast) {
+      g.beginPath(); line.forEach(([lon, lat], i) => { const [x, y] = project(lon, lat); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+    }
+  }
+  hits = [];
+  const stems = today?.stems || [];
+  const marked = churches.map(c => ({ c, lit: stems.some(s => plain(c.name).includes(s)) })).sort((a, b) => a.lit - b.lit);
+  for (const { c, lit } of marked) {
+    const [x, y] = project(c.lon, c.lat);
+    if (x < -20 || y < -20 || x > innerWidth + 20 || y > innerHeight + 20) continue;
+    g.shadowColor = '#ffcf6b'; g.shadowBlur = lit ? 18 : 0;
+    // Smaller in the wide view, where they crowd together.
+    const size = Math.max(3.5, Math.min(8, 3 + view.zoom*.35)) * (lit ? 1.35 : 1);
+    (c.monastery ? monastery : church)(x, y, size, lit ? '#ffcf6b' : c.monastery ? '#b98cff' : '#6ee7f5');
+    hits.push({ x, y, c, lit });
+  }
+  g.shadowBlur = 0;
+}
+
+let mapTurn = 0;
+async function ask() {
+  clearTimeout(timer);
+  if ($('lumen').hidden) return;
+  const turn = ++mapTurn;
+  const [n, w] = inverse(0, 0), [s, e] = inverse(innerWidth, innerHeight);
+  const found = await get(`api/churches?area=${[s, w, n, e].map(v => v.toFixed(3)).join(',')}`)
+    .catch(() => ({ error: 'Could not load the map data.' }));
+  if (turn !== mapTurn) return; // the map has moved on since
+  if (found.list) { churches = found.list; coast = found.coast || []; }
+  $('loading').hidden = !found.pending;
+  $('status').textContent = found.wide ? 'Zoom in to light the churches.'
+    : found.error ? found.error
+    : found.pending ? 'Loading this area…'
+    : `${found.list.length} ${found.near ? 'churches and monasteries' : 'monasteries · zoom in for churches'}`;
+  paint();
+  if (found.pending || found.error) timer = setTimeout(ask, found.error ? 61000 : 2000);
+}
+let wait = null;
+// Shows the loader as soon as the map moves; an answer for the old place is dropped.
+const moved = () => { mapTurn++; clearTimeout(timer); $('loading').hidden = false; paint(); clearTimeout(wait); wait = setTimeout(ask, 700); };
+
+let drag = null;
+canvas.onpointerdown = e => { drag = { x:e.clientX, y:e.clientY, lat:view.lat, lon:view.lon, far:false }; canvas.setPointerCapture(e.pointerId); };
+canvas.onpointermove = e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.hypot(dx, dy) > 4) drag.far = true;
+  view.lat = Math.max(-80, Math.min(80, drag.lat + dy/scale())); view.lon = drag.lon - dx/(scale()*.78); paint();
+};
+canvas.onpointerup = e => {
+  if (drag && !drag.far) {
+    picked = hits.filter(h => Math.hypot(h.x - e.clientX, h.y - e.clientY) < 12).pop();
+    $('picked').hidden = !picked;
+    if (picked) $('picked').replaceChildren(el('h2', picked.c.monastery ? 'MONASTERY' : 'CHURCH'), el('div', picked.c.name || 'no name on the map'), el('div', picked.lit ? 'lit today' : '', 'dim'));
+  } else moved();
+  drag = null;
+};
+canvas.onwheel = e => {
+  e.preventDefault();
+  const [lat, lon] = inverse(e.clientX, e.clientY);
+  view.zoom = Math.max(.5, Math.min(60, view.zoom * Math.exp(-e.deltaY*.0015)));
+  const [lat2, lon2] = inverse(e.clientX, e.clientY);
+  view.lat += lat - lat2; view.lon += lon - lon2; moved();
+};
+for (const b of document.querySelectorAll('[data-v]')) b.onclick = () => { const [lat, lon, zoom] = b.dataset.v.split(',').map(Number); Object.assign(view, { lat, lon, zoom }); moved(); };
+
+function tab(map) {
+  $('today').hidden = map; $('lumen').hidden = !map;
+  $('tab-map').classList.toggle('on', map); $('tab-today').classList.toggle('on', !map);
+  if (map) moved();
+}
+$('tab-today').onclick = () => tab(false);
+$('tab-map').onclick = () => tab(true);
+addEventListener('resize', paint);
+// The same drawings, for the legend.
+for (const [id, draw, color] of [['k-monastery', monastery, '#b98cff'], ['k-church', church, '#6ee7f5']]) {
+  const c = $(id), x = c.getContext('2d');
+  c.style.cssText = `width:${c.width/2}px;height:${c.height/2}px;vertical-align:middle`;
+  icon(x, () => draw(c.width/2, c.height*.55, 14, color));
+}
+get('land.json').then(d => { land = d; paint(); });
+load().then(listPeople);
+// A new day begins while the app is open.
+let dayNow = iso(new Date());
+setInterval(() => { if (iso(new Date()) !== dayNow) { dayNow = iso(new Date()); offset = 0; load().then(listPeople); } }, 60000);
+</script>

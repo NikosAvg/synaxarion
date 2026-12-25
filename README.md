@@ -1,0 +1,27 @@
+# Synaxarion
+
+A desktop app for the day in the Orthodox church year, as kept in Greece, with a cyberpunk look.
+
+- **Συναξάρι:** feasts, name days, the fast, the tone of the week, the days to Pascha, and "My people", which counts down to the name days you care about. It works offline for any year from 1924 to 2098.
+- **Lumen Grid:** churches and monasteries on a dark map. Those whose names match today's feast or saints glow gold. Needs a connection. Up close it draws the OpenStreetMap coastline; the bundled map is only for the wide view.
+
+Lives of the saints are not included yet: there is no source for them in Greek that this project has permission to reuse.
+
+## Run
+
+```sh
+cargo run --release                 # in a browser, at http://127.0.0.1:7878
+cd desktop && cargo tauri build     # the desktop app
+```
+
+## Sources
+
+| Data | Source | Terms |
+| --- | --- | --- |
+| Name days | [alexstyl/Greek-namedays](https://github.com/alexstyl/Greek-namedays) (2016) | public domain; a few common names it lacks (George, Mark, Maria, Anna and relatives) are added by hand in `src/calendar.rs` |
+| Churches | OpenStreetMap, through the Overpass API; cached for a week | © OpenStreetMap contributors, ODbL |
+| Coastlines | Natural Earth | public domain; a few common names it lacks (George, Mark, Maria, Anna and relatives) are added by hand in `src/calendar.rs` |
+
+Fasting follows general Greek practice and varies between places and people. Your parish or spiritual father has the last word. Corrections are welcome.
+
+MIT licence.
