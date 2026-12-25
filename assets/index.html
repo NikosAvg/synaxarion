@@ -25,12 +25,15 @@
     background:radial-gradient(circle at 50% 70%,#fff6c8,#ffb03a 55%,transparent 75%); box-shadow:0 0 30px 12px rgba(255,170,60,.28); animation:flame 1.7s infinite alternate }
   @keyframes flame { 30% { transform:scale(.9,1.08) } 60% { transform:scale(1.06,.93) } 100% { transform:skewX(3deg) } }
   #map { position:fixed; inset:0; cursor:grab }
+  #glow { position:fixed; inset:0; width:100%; height:100%; pointer-events:none }
   #legend { position:fixed; left:12px; bottom:12px; max-width:360px }
   #picked { position:fixed; left:12px; top:64px; max-width:320px }
   #views { position:fixed; right:12px; top:12px; display:flex; flex-direction:column; gap:6px }
   #loading { position:fixed; top:58px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:10px; padding:6px 14px; color:var(--gold); pointer-events:none }
   #loading i { width:14px; height:14px; border-radius:50%; border:2px solid rgba(255,207,107,.25); border-top-color:var(--gold); animation:spin .8s linear infinite }
   @keyframes spin { to { transform:rotate(360deg) } }
+  #near { position:fixed; right:12px; top:200px; width:320px; max-height:calc(100vh - 212px); overflow-y:auto }
+  #near .row { align-items:center; cursor:pointer } #near .row span:first-child { flex:1 } #near .lit { color:var(--gold) }
   [hidden] { display:none !important }
   @media (max-width:860px) { #grid { grid-template-columns:1fr } }
 </style>
@@ -61,9 +64,11 @@
 
 <main id="lumen" hidden>
   <canvas id="map"></canvas>
+  <canvas id="glow"></canvas>
   <div id="picked" class="box" hidden></div>
   <div id="loading" class="box" role="status" hidden><i></i>LIGHTING THE LAMPS…</div>
-  <div id="views"><button data-v="38.4,23.9,1">GREECE</button><button data-v="40.25,24.2,6">ATHOS</button><button data-v="39.72,21.63,11">METEORA</button><button data-v="39.624,19.921,14">CORFU</button></div>
+  <div id="views"><button data-v="38.4,23.9,1">GREECE</button><button data-v="40.25,24.2,6">ATHOS</button><button data-v="39.72,21.63,11">METEORA</button><button data-v="39.624,19.921,14">CORFU</button><button id="nearby">NEAR ME</button></div>
+  <div id="near" class="box" hidden></div>
   <div id="legend" class="box"><span id="status"></span><br><span class="dim"><canvas id="k-monastery" width="44" height="36"></canvas> monastery &nbsp; <canvas id="k-church" width="36" height="36"></canvas> church<br>gold glow: its name matches today's feast or saints (a guess from the name)<br>Churches © OpenStreetMap contributors, ODbL</span></div>
 </main>
 
@@ -209,6 +214,12 @@ function paint() {
     hits.push({ x, y, c, lit });
   }
   g.shadowBlur = 0;
+  if (home) {
+    const [x, y] = project(home[1], home[0]);
+    g.strokeStyle = '#ff3da8'; g.lineWidth = 2;
+    g.beginPath(); g.arc(x, y, 9, 0, 7); g.stroke();
+    g.beginPath(); g.arc(x, y, 2, 0, 7); g.stroke();
+  }
 }
 
 let mapTurn = 0;
@@ -233,6 +244,62 @@ let wait = null;
 // Shows the loader as soon as the map moves; an answer for the old place is dropped.
 const moved = () => { mapTurn++; clearTimeout(timer); $('loading').hidden = false; paint(); clearTimeout(wait); wait = setTimeout(ask, 700); };
 
+// Celebrating near me: the churches around home whose name matches today.
+let home = null, choosing = false, looking = null;
+try { home = JSON.parse(localStorage.getItem('home')); } catch (e) {}
+const RANGE = 25; // km
+const km = (a, b) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * Math.cos(a[0]*Math.PI/180)) * 111.2;
+const desktop = location.protocol === 'synax:' || location.hostname === 'synax.localhost';
+const directions = c => {
+  const at = `${c.lat.toFixed(6)},${c.lon.toFixed(6)}`;
+  if (desktop) get('api/directions?at=' + at);
+  else window.open(`https://www.openstreetmap.org/?mlat=${c.lat}&mlon=${c.lon}#map=17/${c.lat}/${c.lon}`, '_blank', 'noopener');
+};
+function select(c, lit) {
+  $('picked').hidden = false;
+  const go = el('button', 'DIRECTIONS'); go.onclick = () => directions(c);
+  $('picked').replaceChildren(el('h2', c.monastery ? 'MONASTERY' : 'CHURCH'), el('div', c.name || 'no name on the map'), el('div', lit ? 'celebrating today' : '', 'dim'), go);
+}
+function chooseHome() {
+  choosing = true; clearTimeout(looking);
+  $('near').replaceChildren(el('h2', 'WHERE IS HOME?'), el('div', 'Press on the map where you live. Zoom in first to be exact. It stays on this computer.'));
+}
+async function near() {
+  clearTimeout(looking);
+  if ($('near').hidden || !home) return;
+  const [lat, lon] = home;
+  const found = await get(`api/churches?area=${[lat - .23, lon - .3, lat + .23, lon + .3].map(v => v.toFixed(3)).join(',')}`)
+    .catch(() => ({ error: 'Could not load the map data.' }));
+  if ($('near').hidden || choosing || home[0] !== lat || home[1] !== lon) return;
+  const stems = today?.stems || [];
+  const all = (found.list || [])
+    .map(c => ({ c, d: km(home, [c.lat, c.lon]), lit: stems.some(s => plain(c.name).includes(s)) }))
+    .filter(x => x.d <= RANGE).sort((a, b) => a.d - b.d);
+  const lit = all.filter(x => x.lit);
+  const list = lit.length ? lit.slice(0, 12) : all.filter(x => x.c.name).slice(0, 5);
+  const note = found.pending ? 'Looking around you…'
+    : found.error && !all.length ? found.error
+    : lit.length ? `${lit.length} within ${RANGE} km`
+    : all.length ? `No church within ${RANGE} km has a name matching today. The closest:`
+    : `No churches found within ${RANGE} km.`;
+  const change = el('button', 'CHANGE HOME'); change.onclick = chooseHome;
+  $('near').replaceChildren(el('h2', 'CELEBRATING NEAR YOU'), el('div', note, 'dim'), ...list.map(({ c, d, lit }) => {
+    const row = el('div', '', 'row');
+    row.append(el('span', c.name || 'no name on the map', lit ? 'lit' : ''), el('span', `${d < 10 ? d.toFixed(1) : Math.round(d)} km`, 'dim'));
+    row.onclick = () => { Object.assign(view, { lat:c.lat, lon:c.lon, zoom:Math.max(view.zoom, 30) }); select(c, lit); moved(); };
+    return row;
+  }), change);
+  if (found.pending || found.error) looking = setTimeout(near, found.error ? 61000 : 2000);
+}
+$('nearby').onclick = () => {
+  const open = $('near').hidden;
+  $('near').hidden = !open; choosing = false; clearTimeout(looking);
+  $('nearby').classList.toggle('on', open);
+  if (!open) return;
+  if (home) { $('near').replaceChildren(el('h2', 'CELEBRATING NEAR YOU'), el('div', 'Looking around you…', 'dim')); near(); }
+  else chooseHome();
+};
+
 let drag = null;
 canvas.onpointerdown = e => { drag = { x:e.clientX, y:e.clientY, lat:view.lat, lon:view.lon, far:false }; canvas.setPointerCapture(e.pointerId); };
 canvas.onpointermove = e => {
@@ -242,10 +309,15 @@ canvas.onpointermove = e => {
   view.lat = Math.max(-80, Math.min(80, drag.lat + dy/scale())); view.lon = drag.lon - dx/(scale()*.78); paint();
 };
 canvas.onpointerup = e => {
-  if (drag && !drag.far) {
+  if (drag && !drag.far && choosing) {
+    home = inverse(e.clientX, e.clientY); choosing = false;
+    try { localStorage.setItem('home', JSON.stringify(home)); } catch (e) {}
+    $('near').replaceChildren(el('h2', 'CELEBRATING NEAR YOU'), el('div', 'Looking around you…', 'dim'));
+    paint(); near();
+  } else if (drag && !drag.far) {
     picked = hits.filter(h => Math.hypot(h.x - e.clientX, h.y - e.clientY) < 12).pop();
     $('picked').hidden = !picked;
-    if (picked) $('picked').replaceChildren(el('h2', picked.c.monastery ? 'MONASTERY' : 'CHURCH'), el('div', picked.c.name || 'no name on the map'), el('div', picked.lit ? 'lit today' : '', 'dim'));
+    if (picked) select(picked.c, picked.lit);
   } else moved();
   drag = null;
 };
@@ -257,6 +329,47 @@ canvas.onwheel = e => {
   view.lat += lat - lat2; view.lon += lon - lon2; moved();
 };
 for (const b of document.querySelectorAll('[data-v]')) b.onclick = () => { const [lat, lon, zoom] = b.dataset.v.split(',').map(Number); Object.assign(view, { lat, lon, zoom }); moved(); };
+
+// The living map: every lamp flickers, and churches celebrating today send out
+// slow gold pulses. Drawn on its own layer so the map itself stays still.
+const glow = $('glow'), halo = glow.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const lamp = rgb => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d'), fade = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  fade.addColorStop(0, `rgba(${rgb},.55)`); fade.addColorStop(.4, `rgba(${rgb},.18)`); fade.addColorStop(1, `rgba(${rgb},0)`);
+  x.fillStyle = fade; x.fillRect(0, 0, 64, 64);
+  return c;
+};
+const warm = lamp('255,190,90'), gold = lamp('255,207,107');
+let drawn = 0;
+function live(now) {
+  requestAnimationFrame(live);
+  if ($('lumen').hidden || now - drawn < 33) return; // about 30 frames a second
+  drawn = now;
+  const r = devicePixelRatio || 1;
+  if (glow.width !== innerWidth*r || glow.height !== innerHeight*r) { glow.width = innerWidth*r; glow.height = innerHeight*r; }
+  halo.setTransform(r, 0, 0, r, 0, 0); halo.clearRect(0, 0, innerWidth, innerHeight);
+  halo.globalCompositeOperation = 'lighter';
+  const t = still.matches ? 0 : now/1000, base = Math.max(14, Math.min(34, 12 + view.zoom*1.2));
+  let pulses = 0;
+  // A crowded view keeps its lamps to a limit; lit churches come last in `hits`.
+  for (const { x, y, c, lit } of hits.slice(-1500)) {
+    const seed = c.lat*9173 + c.lon*7919;
+    const flicker = .75 + .18*Math.sin(t*7 + seed) + .07*Math.sin(t*17.3 + seed*3);
+    const size = base * (lit ? 1.8 : 1) * (.9 + .1*flicker);
+    halo.globalAlpha = lit ? flicker : flicker*.55;
+    halo.drawImage(lit ? gold : warm, x - size/2, y - size/2, size, size);
+    if (!lit || still.matches || pulses++ >= 120) continue;
+    for (const offset of [0, .5]) {
+      const p = (t/3.2 + offset + seed%1) % 1;
+      halo.globalAlpha = (1 - p)*.7; halo.strokeStyle = '#ffcf6b'; halo.lineWidth = 1.5;
+      halo.beginPath(); halo.arc(x, y, 8 + p*38, 0, 7); halo.stroke();
+    }
+  }
+  halo.globalAlpha = 1;
+}
+requestAnimationFrame(live);
 
 function tab(map) {
   $('today').hidden = map; $('lumen').hidden = !map;

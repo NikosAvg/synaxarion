@@ -4,6 +4,8 @@ A desktop app for the day in the Orthodox church year, as kept in Greece, with a
 
 - **Συναξάρι:** feasts, name days, the fast, the tone of the week, the days to Pascha, and "My people", which counts down to the name days you care about. It works offline for any year from 1924 to 2098.
 - **Lumen Grid:** churches and monasteries on a dark map. Those whose names match today's feast or saints glow gold. Needs a connection. Up close it draws the OpenStreetMap coastline; the bundled map is only for the wide view.
+- **Living map:** the lamps flicker, and churches celebrating today send out gold pulses. The pulses and flicker stop if your system is set to reduce motion.
+- **Near me:** set your home on the map to list the churches within 25 km that are celebrating today, with distance and directions. Home stays on your computer; the churches around it are asked from OpenStreetMap.
 
 Lives of the saints are not included yet: there is no source for them in Greek that this project has permission to reuse.
 
