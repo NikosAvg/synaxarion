@@ -63,7 +63,7 @@ fn with(area: Option<&Value>, mut reply: Value) -> Value {
 }
 
 /// Turns %XX escapes back into text, for Greek names in the address.
-fn decode(text: &str) -> String {
+pub fn decode(text: &str) -> String {
     let b = text.as_bytes();
     let mut out = Vec::with_capacity(b.len());
     let mut i = 0;

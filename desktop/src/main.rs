@@ -5,6 +5,7 @@
 
 use synaxarion::{Answer, Engine};
 use tauri::{http, Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri_plugin_notification::NotificationExt;
 
 /// Opens a map at "lat,lon" in the browser. Only two checked numbers from the
 /// page reach the address.
@@ -27,15 +28,26 @@ fn directions(query: &str) -> bool {
     command.arg(url).spawn().map(|mut child| std::thread::spawn(move || child.wait())).is_ok()
 }
 
+/// Shows a notification asked for by the page: "title=…&body=…".
+fn notify(app: &tauri::AppHandle, query: &str) -> bool {
+    let get = |name: &str| query.split('&').find_map(|p| p.strip_prefix(name)?.strip_prefix('=')).map(synaxarion::decode);
+    let (Some(title), Some(body)) = (get("title"), get("body")) else { return false };
+    app.notification().builder().title(title).body(body).show().is_ok()
+}
+
 fn main() {
     let demo = std::env::args().any(|a| a == "--demo");
     let engine: std::sync::Arc<std::sync::OnceLock<Engine>> = Default::default();
     let served = engine.clone();
     tauri::Builder::default()
-        .register_uri_scheme_protocol("synax", move |_context, request| {
+        .plugin(tauri_plugin_notification::init())
+        .register_uri_scheme_protocol("synax", move |context, request| {
             let answer = if request.uri().path() == "/api/directions" {
                 let opened = directions(request.uri().query().unwrap_or(""));
                 Answer { status: if opened { 200 } else { 400 }, kind: "application/json", body: b"{}".to_vec() }
+            } else if request.uri().path() == "/api/notify" {
+                let shown = notify(context.app_handle(), request.uri().query().unwrap_or(""));
+                Answer { status: if shown { 200 } else { 400 }, kind: "application/json", body: b"{}".to_vec() }
             } else {
                 served.wait().handle(request.uri().path_and_query().map_or("/", |p| p.as_str()))
             };

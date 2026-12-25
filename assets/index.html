@@ -78,6 +78,8 @@
     <section class="box"><h2 data-el="ΟΙ ΔΙΚΟΙ ΜΟΥ">MY PEOPLE</h2>
       <input id="person" placeholder="a name, e.g. Μαρία" data-el-placeholder="ένα όνομα, π.χ. Μαρία" autocomplete="off" style="width:100%">
       <div id="found"></div><div id="people"></div>
+      <button id="remind" style="margin-top:8px"></button>
+      <div id="remind-note" class="dim" hidden></div>
     </section>
     <section class="box dim"><span data-el="Η νηστεία ακολουθεί τη γενική ελληνική πράξη και διαφέρει κατά περίπτωση. Τον τελευταίο λόγο έχει η ενορία σας ή ο πνευματικός σας.">Fasting follows general Greek practice and varies. Your parish or spiritual father has the last word.</span><br><br><span data-el="Γιορτές ονομάτων: alexstyl/Greek-namedays (public domain). Οι κινητές και τοπικές γιορτές μπορεί να διαφέρουν.">Name days: alexstyl/Greek-namedays (public domain). Moving and local feasts may differ.</span></section>
   </div>
@@ -547,6 +549,60 @@ for (const [id, draw, color] of [['k-monastery', monastery, '#b98cff'], ['k-chur
 }
 get('land.json').then(d => { land = d; paint(); });
 load().then(listPeople);
+
+// Reminders: your people's name days, and the evening before a fast begins.
+// They work while the app is open.
+let reminding = false, sent = {};
+try { reminding = localStorage.getItem('reminding') === 'yes'; sent = JSON.parse(localStorage.getItem('reminded')) || {}; } catch (e) {}
+async function notify(title, body) {
+  if (desktop) return get(`api/notify?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`);
+  if (window.Notification?.permission === 'granted') new Notification(title, { body });
+}
+async function once(key, day, title, body) {
+  if (sent[key] === day) return;
+  sent[key] = day;
+  try { localStorage.setItem('reminded', JSON.stringify(sent)); } catch (e) {}
+  await notify(title, body);
+}
+async function remind(now = new Date()) {
+  if (!reminding) return;
+  const day = iso(now), hour = now.getHours();
+  if (hour < 9) return;
+  const next = new Date(now); next.setDate(now.getDate() + 1);
+  for (const name of people) {
+    const [first] = await get(`api/find?date=${day}&name=${encodeURIComponent(name)}`);
+    if (first?.in === 0) await once('name ' + name, day, t('Name day today', 'Γιορτή σήμερα'), t(`${name} celebrates today.`, `${name}: γιορτάζει σήμερα.`));
+    if (first?.in === 1 && hour >= 18) await once('eve ' + name, day, t('Name day tomorrow', 'Γιορτή αύριο'), t(`${name} celebrates tomorrow.`, `${name}: γιορτάζει αύριο.`));
+  }
+  if (hour < 18) return;
+  const [a, b] = await Promise.all([get('api/day?date=' + day), get('api/day?date=' + iso(next))]);
+  const strict = d => !['No fast', 'Fish allowed'].includes(d.fast);
+  // Only when a fast begins, not on every evening of a long one.
+  if (strict(b) && (!strict(a) || a.why !== b.why)) await once('fast', day, t('Fast tomorrow', 'Αύριο νηστεία'), [fast(b.fast), fast(b.why)].filter(Boolean).join(' · '));
+}
+function drawRemind() {
+  $('remind').textContent = reminding ? t('REMINDERS ON', 'ΥΠΕΝΘΥΜΙΣΕΙΣ: ΝΑΙ') : t('REMINDERS OFF', 'ΥΠΕΝΘΥΜΙΣΕΙΣ: ΟΧΙ');
+  $('remind').classList.toggle('on', reminding);
+  $('remind-note').hidden = !reminding;
+  $('remind-note').textContent = t("Name days of your people, and the evening before a fast. They arrive while the app is open.", 'Γιορτές των δικών σας και την παραμονή μιας νηστείας. Έρχονται όσο η εφαρμογή είναι ανοιχτή.');
+}
+$('remind').onclick = async () => {
+  if (!reminding && !desktop) {
+    if (!window.Notification || await Notification.requestPermission() !== 'granted') {
+      $('remind-note').hidden = false;
+      $('remind-note').textContent = t('Your browser did not allow notifications.', 'Ο περιηγητής δεν επέτρεψε τις ειδοποιήσεις.');
+      return;
+    }
+  }
+  reminding = !reminding;
+  try { localStorage.setItem('reminding', reminding ? 'yes' : 'no'); } catch (e) {}
+  drawRemind();
+  if (reminding) { await notify('Synaxarion', t('Reminders are on.', 'Οι υπενθυμίσεις είναι ενεργές.')); remind(); }
+};
+drawRemind();
+remind();
+setInterval(remind, 10 * 60000);
+
 // A new day begins while the app is open.
 let dayNow = iso(new Date());
 setInterval(() => { if (iso(new Date()) !== dayNow) { dayNow = iso(new Date()); offset = 0; load().then(listPeople); } }, 60000);
