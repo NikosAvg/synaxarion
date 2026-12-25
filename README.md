@@ -12,6 +12,7 @@ Lives of the saints are not included yet: there is no source for them in Greek t
 - **Church search:** find a church by name among the areas you have already opened on the map.
 - **Reminders:** a notification for the name days of your people, and the evening before a fast begins. They arrive while the app is open.
 - **Seasons:** the colours change for Great Lent, Pascha and Christmas. Press the Pascha line to jump ahead and see it.
+- **Bells and semantron:** press the candle, or choose hours for them to sound while the app is open. The sounds are synthesized, not recordings.
 - **Ελληνικά / English:** one button, bottom right, switches the app's text. Church names stay as OpenStreetMap has them.
 
 ## Run
