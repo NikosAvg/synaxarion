@@ -83,7 +83,7 @@ pub fn parse(body: &str) -> Result<Value, String> {
 }
 
 pub fn fetch(b: Box4, near: bool) -> Result<Value, String> {
-    let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(60)).user_agent("synaxarion/0.2 (+https://github.com/NikosAvg/synaxarion)").build();
+    let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(60)).user_agent("synaxarion/0.3 (+https://github.com/NikosAvg/synaxarion)").build();
     let reply = agent.post("https://overpass-api.de/api/interpreter").send_form(&[("data", &query(b, near))]).map_err(|e| match e {
         ureq::Error::Status(429 | 504, _) => "the map server is busy, try again shortly".to_string(),
         ureq::Error::Status(code, _) => format!("the map server answered {code}"),

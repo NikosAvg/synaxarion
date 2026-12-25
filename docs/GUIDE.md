@@ -1,0 +1,56 @@
+# Synaxarion user guide
+
+Three tabs sit at the top. The button at the bottom right switches between English (**EN**) and Greek (**ΕΛ**).
+
+## The day
+
+![Today](images/today.png)
+
+- **◀ ▶** move a day back or forward, and **TODAY** returns.
+- The card shows the feast, the fast and why, and the tone of the week.
+- **Name days** lists who celebrates. Your own people are highlighted in gold.
+- **Until Pascha** counts down to the midnight of the Resurrection. In Holy Week it lists each day.
+- Press the underlined **Pascha** line under *Ahead* to jump to Easter Sunday.
+
+### My People
+
+Type a name in Greek, such as `Μαρία`, and press **+**. The list shows when each one celebrates next; **×** removes a name.
+
+**Reminders** sends a notification for their name days (on the day from 09:00, and the evening before from 18:00) and on the evening before a fast begins. The app must be open. If nothing appears, allow Synaxarion under *System Settings → Notifications*.
+
+## Clock and bells
+
+![Byzantine time and bells](images/clock-bells.png)
+
+- **Byzantine time** counts the hours since sunset, as on Mount Athos. It uses your home if you set one, and Mount Athos otherwise. Hills can bring your real sunset earlier.
+- **Bells** and **Semantron** play a synthesized sound. Pressing the candle rings the bells.
+- **Ring at** chooses hours. The last sound you pressed is used. The app must be open, and needs one click after opening before it can make sound.
+
+## Lumen Grid
+
+![Lumen Grid with sample churches](images/map.png)
+
+*The picture uses sample churches.*
+
+- Drag to move and scroll to zoom. **ATHOS**, **METEORA** and **CORFU** jump there.
+- The wide view shows monasteries. Zoom in to see churches and the real coastline. The first load of an area can take a minute.
+- Press an icon for its name and **Directions**.
+- A **gold** icon with pulses has a name that matches today's feast or saints. This is a guess from the name, so check before you set out.
+- **Find a church** (top left) searches the areas you have already opened. A short stem such as `σπυριδ` finds more forms.
+- **Near me:** the first time, press on the map where you live. It lists churches within 25 km that are celebrating today, or the closest ones if none are.
+
+## Prayer rope
+
+![Prayer rope](images/rope.png)
+
+Press **space** or the rope for the next knot and **Backspace** to go back one. Choose 33, 50 or 100 knots. It counts today's rounds. Sound is off until you turn it on.
+
+## In Greek
+
+![The app in Greek](images/greek.png)
+
+## Your data
+
+Your people, home, rounds and settings are stored only on your computer. The map asks OpenStreetMap for the area you are looking at, and **Near me** asks for a rectangle around your home.
+
+Fasting follows general Greek practice and varies. Your parish or spiritual father has the last word.

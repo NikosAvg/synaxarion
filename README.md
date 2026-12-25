@@ -1,22 +1,35 @@
 # Synaxarion
 
-A desktop app for the day in the Orthodox church year, as kept in Greece, with a cyberpunk look.
+A desktop app for the day in the Orthodox church year, as kept in Greece, with a cyberpunk look. In English and Greek.
 
-- **Συναξάρι:** feasts, name days, the fast, the tone of the week, the days to Pascha, and "My people", which counts down to the name days you care about. It works offline for any year from 1924 to 2098.
-- **Lumen Grid:** churches and monasteries on a dark map. Those whose names match today's feast or saints glow gold. Needs a connection. Up close it draws the OpenStreetMap coastline; the bundled map is only for the wide view.
-- **Living map:** the lamps flicker, and churches celebrating today send out gold pulses. The pulses and flicker stop if your system is set to reduce motion.
-- **Near me:** set your home on the map to list the churches within 25 km that are celebrating today, with distance and directions. Home stays on your computer; the churches around it are asked from OpenStreetMap.
+![The day in the church year](docs/images/today.png)
 
-Lives of the saints are not included yet: there is no source for them in Greek that this project has permission to reuse.
-- **Κομποσκοίνι:** a prayer rope of 33, 50 or 100 knots. Press space for the next knot. It works offline, with an optional sound.
-- **Church search:** find a church by name among the areas you have already opened on the map.
-- **Reminders:** a notification for the name days of your people, and the evening before a fast begins. They arrive while the app is open.
-- **Seasons:** the colours change for Great Lent, Pascha and Christmas. Press the Pascha line to jump ahead and see it.
-- **Bells and semantron:** press the candle, or choose hours for them to sound while the app is open. The sounds are synthesized, not recordings.
-- **Byzantine time:** a dial that counts from sunset, as on Mount Athos, for your home if you have set one. The sunset is calculated on your computer.
-- **Ελληνικά / English:** one button, bottom right, switches the app's text. Church names stay as OpenStreetMap has them.
+**[Download for Mac](https://github.com/NikosAvg/synaxarion/releases/latest)** · **[User guide](docs/GUIDE.md)**
 
-## Run
+## What it does
+
+- **Synaxarion:** the day's feasts, name days, fast and tone, the week ahead, and your own people's name days with reminders.
+- **Lumen Grid:** churches and monasteries on a living map, with search and "celebrating near me".
+- **Prayer rope:** 33, 50 or 100 knots.
+- **Byzantine time, bells and semantron, Pascha countdown, season colours.**
+
+The calendar, prayer rope and clock work offline. The map needs a connection. Lives of the saints are not included yet: there is no source for them in Greek that this project has permission to reuse.
+
+![Lumen Grid, with sample churches](docs/images/map.png)
+
+*The map above shows a few sample churches. The app loads real ones from OpenStreetMap.*
+
+## Install on a Mac
+
+1. Open the [latest release](https://github.com/NikosAvg/synaxarion/releases/latest) and download the `.dmg`: `aarch64` for Apple Silicon (M1 and later), `x64` for Intel.
+2. Open it and drag Synaxarion to Applications.
+3. The app is not signed by Apple, so macOS may call it damaged or from an unidentified developer. To allow it, run in Terminal:
+
+```sh
+xattr -cr /Applications/Synaxarion.app
+```
+
+## Build it yourself
 
 ```sh
 cargo run --release                 # in a browser, at http://127.0.0.1:7878
@@ -29,7 +42,7 @@ cd desktop && cargo tauri build     # the desktop app
 | --- | --- | --- |
 | Name days | [alexstyl/Greek-namedays](https://github.com/alexstyl/Greek-namedays) (2016) | public domain; a few common names it lacks (George, Mark, Maria, Anna and relatives) are added by hand in `src/calendar.rs` |
 | Churches | OpenStreetMap, through the Overpass API; cached for a week | © OpenStreetMap contributors, ODbL |
-| Coastlines | Natural Earth | public domain; a few common names it lacks (George, Mark, Maria, Anna and relatives) are added by hand in `src/calendar.rs` |
+| Coastlines | Natural Earth for the wide view, OpenStreetMap up close | public domain; ODbL |
 
 Fasting follows general Greek practice and varies between places and people. Your parish or spiritual father has the last word. Corrections are welcome.
 

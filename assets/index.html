@@ -15,7 +15,7 @@
   h2 { font-size:12px; letter-spacing:3px; color:var(--pink); margin:0 0 8px }
   .box { border:1px solid var(--line); background:var(--panel); padding:14px 16px }
   .dim { color:var(--dim) }
-  #today { height:100vh; overflow-y:auto; padding:64px 16px 32px }
+  #today { height:calc(100vh - 56px); margin-top:56px; overflow-y:auto; padding:8px 16px 32px }
   #grid { max-width:1080px; margin:0 auto; display:grid; grid-template-columns:1.4fr 1fr; gap:12px; align-items:start }
   #grid > div { display:flex; flex-direction:column; gap:12px }
   #date { font-size:22px; color:var(--gold); text-shadow:0 0 14px rgba(255,207,107,.6) }
@@ -58,6 +58,10 @@
   #dial line { stroke:var(--gold); stroke-linecap:round } #dial line.minute { stroke:var(--cyan) }
   #dial text { fill:var(--gold); font-size:13px; text-anchor:middle; dominant-baseline:central; font-family:inherit }
   #byz { font-size:24px; color:var(--gold) }
+  #count { display:flex; justify-content:center; gap:14px; color:var(--gold); text-shadow:0 0 14px rgba(255,207,107,.5) }
+  #count b { display:block; font-size:34px; font-weight:normal } #count small { color:var(--dim); text-shadow:none }
+  #count .risen { font-size:28px }
+  #holy .row { text-align:left } #holy .row.now { color:var(--gold); border-bottom-color:var(--gold) } #holy .row.past { opacity:.4 }
   [hidden] { display:none !important }
   @media (max-width:860px) { #grid { grid-template-columns:1fr } }
 </style>
@@ -84,6 +88,7 @@
     <section class="box"><h2 data-el="Η ΕΒΔΟΜΑΔΑ ΠΟΥ ΕΡΧΕΤΑΙ">THE WEEK AHEAD</h2><div id="week"></div></section>
   </div>
   <div>
+    <section class="box" style="text-align:center"><h2 data-el="ΩΣ ΤΟ ΠΑΣΧΑ">UNTIL PASCHA</h2><div id="count"></div><div id="holy"></div></section>
     <section class="box"><h2 data-el="ΠΡΟΣΕΧΩΣ">AHEAD</h2><div id="ahead"></div></section>
     <section class="box"><h2 data-el="ΟΙ ΔΙΚΟΙ ΜΟΥ">MY PEOPLE</h2>
       <input id="person" placeholder="a name, e.g. Μαρία" data-el-placeholder="ένα όνομα, π.χ. Μαρία" autocomplete="off" style="width:100%">
@@ -183,6 +188,7 @@ function chips(group) {
 function draw() {
   const d = shown;
   document.body.dataset.season = d.season;
+  drawEaster();
   $('date').textContent = `${WEEKDAYS[d.weekday]}, ${long(d.date)}`;
   $('feasts').textContent = d.feasts.map(feast).join(' · ');
   $('fast').textContent = d.why ? `${fast(d.fast)} · ${fast(d.why)}` : fast(d.fast);
@@ -572,6 +578,31 @@ for (const [id, draw, color] of [['k-monastery', monastery, '#b98cff'], ['k-chur
 }
 get('land.json').then(d => { land = d; paint(); });
 load().then(listPeople);
+
+// The countdown ends at midnight, when Pascha begins. In Holy Week the days are
+// listed one by one.
+const HOLY = [['Palm Sunday','Κυριακή των Βαΐων'], ['Holy Monday','Μεγάλη Δευτέρα'], ['Holy Tuesday','Μεγάλη Τρίτη'], ['Holy Wednesday','Μεγάλη Τετάρτη'],
+  ['Holy Thursday','Μεγάλη Πέμπτη'], ['Good Friday','Μεγάλη Παρασκευή'], ['Holy Saturday','Μεγάλο Σάββατο']];
+function drawEaster(now = new Date()) {
+  if (!today) return;
+  if (today.season === 'pascha') {
+    $('count').replaceChildren(el('div', t('Christ is risen!', 'Χριστός Ανέστη!'), 'risen'));
+    $('holy').replaceChildren();
+    return;
+  }
+  const pascha = new Date(today.pascha.date + 'T00:00');
+  const left = Math.max(0, Math.floor((pascha - now)/1000));
+  const units = [[Math.floor(left/86400), t('days', 'ημέρες')], [Math.floor(left/3600) % 24, t('hours', 'ώρες')], [Math.floor(left/60) % 60, t('min', 'λεπτά')], [left % 60, t('sec', 'δευτ.')]];
+  $('count').replaceChildren(...units.map(([n, unit]) => { const box = el('div'); box.append(el('b', String(n).padStart(2, '0')), el('small', unit)); return box; }));
+  const ahead = today.pascha.in; // Palm Sunday is seven days before
+  $('holy').replaceChildren(...(ahead >= 1 && ahead <= 7 ? HOLY : []).map((day, i) => {
+    const row = el('div', '', 'row' + (i === 7 - ahead ? ' now' : i < 7 - ahead ? ' past' : ''));
+    const date = new Date(pascha); date.setDate(date.getDate() - 7 + i);
+    row.append(el('span', t(...day)), el('span', short(iso(date)), 'dim'));
+    return row;
+  }));
+}
+setInterval(() => { if (!$('today').hidden) drawEaster(); }, 1000);
 
 // Byzantine time, as kept on Mount Athos: the day begins at sunset, which is
 // twelve o'clock on the dial.
