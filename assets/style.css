@@ -113,6 +113,10 @@
   #week .row { justify-content:flex-start; white-space:nowrap } #week .row span:first-child { width:86px; flex:none }
   #week .row span:nth-child(2) { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis }
   #ahead { margin-top:10px; padding-top:8px; border-top:1px solid var(--line) }
+  /* What is read rather than pressed is set in a serif, in every theme. */
+  #feasts, #prayers-text, #passage-text, #prayer { font-family:"Times New Roman",Tinos,"Liberation Serif",serif }
+  #feasts { font-size:26px }
+  #prayers-text, #passage-text { font-size:20px }
   [hidden] { display:none !important }
 
   /* Classical: white marble, Aegean blue and old gold, with square-cut panels. */
