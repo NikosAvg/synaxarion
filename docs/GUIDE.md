@@ -2,17 +2,22 @@
 
 Three tabs sit at the top. The button at the bottom right switches between English (**EN**) and Greek (**ΕΛ**).
 
+[The day](#the-day) · [Daily prayers](#daily-prayers) · [My people](#my-people) · [Add to your calendar](#add-to-your-calendar) · [Memorials](#memorials) · [Clock and bells](#clock-and-bells) · [Lumen Grid](#lumen-grid) · [Churches visited](#churches-visited) · [Prayer rope](#prayer-rope) · [Language and themes](#language-and-themes) · [Menu bar and start at login](#menu-bar-and-start-at-login) · [Backup and your data](#backup-and-your-data)
+
 ## The day
 
 ![Today](images/today.png)
 
 - **◀ ▶** move a day back or forward, and **TODAY** returns.
 - **MONTH** shows the whole month: feasts in gold, your people's name days in colour, and the fast in words with a coloured edge. Press a day to open it. The arrow keys change month; Escape or ✕ closes.
+- **PRAYERS** opens the daily prayers, described below.
 - The card shows the feast, the fast and why, and the tone of the week.
 - **Name days** shows one name for each group, with the number of other forms. Press it to see them. Your own people come first, in gold.
 - In **the week ahead**, rest the pointer on a line to read all of it.
 - **Until Pascha** counts down to the midnight of the Resurrection. In Holy Week it lists each day.
 - Press the underlined **Pascha** line under *Ahead* to jump to Easter Sunday.
+
+![Month view](images/month.png)
 
 ### Apostle and Gospel
 
@@ -20,25 +25,31 @@ Under the fast and the tone, the day card names the passages read at the Liturgy
 
 They follow the calendar published by the Greek Orthodox Archdiocese of America and cover 2026 and 2027. Your parish may differ on some days. A day with no Liturgy readings, such as a weekday in Great Lent, shows nothing.
 
-### My People
+## Daily prayers
 
-Type a name in Greek, such as `Μαρία`, and press **+**. The list shows when each one celebrates next; **×** removes a name.
+**PRAYERS** on the day card opens short morning and evening prayers and a shortened Small Compline, in the original Greek. It opens on the one for the time of day, and notes where a prayer is said three times or left out in the Paschal season.
+
+![Daily prayers](images/prayers.png)
+
+Psalms follow Brenton's edition of the Septuagint, except Psalm 69, which is as the Horologion reads it. These are not the full services: see a Horologion, and ask your spiritual father what rule suits you.
+
+## My people
+
+Type a name in Greek, such as `Μαρία`, then press **+** beside the match. The list shows when each one celebrates next; **×** removes a name.
+
+**Add to calendar** and **Start at login** are under this box too; both are described below.
 
 **Reminders** sends a notification for their name days (on the day from 09:00, and the evening before from 18:00) and on the evening before a fast begins. The app must be open. If nothing appears, allow Synaxarion under *System Settings → Notifications*.
 
-## Daily prayers
+## Add to your calendar
 
-**PRAYERS** on the day card opens short morning and evening prayers and a shortened Small Compline, in the original Greek. It opens on the one for the time of day. These are not the full services: see a Horologion, and ask your spiritual father what rule suits you.
+Press **Add to calendar** under **My people**. It saves `Synaxarion.ics` to Downloads and opens it, with the next three years of your people's name days, and your parish's feast if you gave its date. Put them in a new calendar of their own, so you can remove them all at once. To see them on your phone too, choose a calendar that syncs with it. After adding someone, export again.
 
 ## Memorials
 
-Under **Memorials**, type a name and the date of repose and press **+**. Press the name for the 3rd and 9th day, 40 days, 3, 6 and 9 months and the yearly dates, counting the day of death as the first day. From 40 days on, a Saturday and Sunday are suggested: the last ones on or before the date that allow a memorial. None is suggested from Lazarus Saturday to Thomas Sunday, on Ascension and Pentecost, or on the great feasts of the Lord and the Theotokos. The three Soul Saturdays are listed below.
+Under **Memorials**, type a name and the date of repose and press **+**. Press the name for the 3rd and 9th day, 40 days, 3, 6 and 9 months and the yearly dates, counting the day of death as the first day. From 40 days on, a Saturday and Sunday are suggested: the last ones on or before the date that allow a memorial. None is suggested from Lazarus Saturday to Thomas Sunday, on Ascension and Pentecost, or on the great feasts of the Lord and the Theotokos. The three Soul Saturdays are listed below. To remove a person, press **×** and then **Remove?**.
 
 With **Reminders** on, you are told once in the week before the suggested Saturday. Customs differ, so your priest has the last word. Names and dates are stored only on your computer.
-
-## Backup
-
-Under **Backup**, **Save a backup** puts your names, memorials, marked churches, home, prayer rope, bell hours and settings in one file in Downloads. **Restore** asks for such a file, shows what is in it and, after **Replace**, puts it in place of what is saved now. The file holds personal names and places in plain text, so keep it somewhere private.
 
 ## Clock and bells
 
@@ -63,38 +74,34 @@ Under **Backup**, **Save a backup** puts your names, memorials, marked churches,
 - **Your parish and feast days:** press a church, then **My parish** to ring it in pink. Type its feast as `DD/MM` and save to replace the guess from its name. For your parish, reminders then tell you about its feast. For a feast that moves with Pascha, such as Ascension or the Life-giving Spring, pick it from the list under the date instead.
 - **Near me:** the first time, press on the map where you live. It lists churches within 25 km that are celebrating today, or the closest ones if none are.
 
+## Churches visited
+
+Press a church on the map, then **I have been here**. It gets a gold tick, with today's date, which you can change. **Visited** on the right lists them, latest first; press one to go there. The list is kept only on this computer.
+
 ## Prayer rope
 
 ![Prayer rope](images/rope.png)
 
 Press **space** or the rope for the next knot and **Backspace** to go back one. Choose 33, 50 or 100 knots. It counts today's rounds. Sound is off until you turn it on.
 
-## In Greek
+## Language and themes
+
+The button at the bottom right switches between English and Greek.
 
 ![The app in Greek](images/greek.png)
 
-## Menu bar
+The **Theme** button at the bottom right opens the list of looks: **Neon**, **Byzantine**, **Classical** (white marble and blue) and **Medieval** (a manuscript page). The app remembers your choice. In Lent they take on purple.
+
+## Menu bar and start at login
 
 The small cross in the menu bar shows today's feast and fast. Closing the window hides it there, so reminders and bells keep working. **Open** or the Dock icon brings it back, and **Quit** (or ⌘Q) ends the app.
 
-## Themes
+**Start at login**, under **My people**, opens Synaxarion in the menu bar without showing its window the next time you log in. Move the app to Applications first, because the computer remembers where it was when you turned this on. Press the button again to turn it off.
 
-The **Theme** button at the bottom right opens the list of looks: **Neon**, **Byzantine**, **Classical** (white marble and blue) and **Medieval** (a manuscript page). The app remembers your choice. In Lent they take on purple.
+## Backup and your data
 
-## Churches visited
+Under **Backup**, **Save a backup** puts your names, memorials, marked churches, home, prayer rope, bell hours and settings in one file in Downloads. **Restore** asks for such a file, shows what is in it and, after **Replace**, puts it in place of what is saved now. The file holds personal names and places in plain text, so keep it somewhere private.
 
-Press a church on the map, then **I have been here**. It gets a gold tick, with today's date, which you can change. **Visited** on the right lists them, latest first; press one to go there. The list is kept only on this computer.
-
-## Add to your calendar
-
-Press **Add to calendar** under **My people**. It saves `Synaxarion.ics` to Downloads and opens it, with the next three years of your people's name days, and your parish's feast if you gave its date. Put them in a new calendar of their own, so you can remove them all at once. To see them on your phone too, choose a calendar that syncs with it. After adding someone, export again.
-
-## Start at login
-
-Press **Start at login** under **My people**. The next time you log in, Synaxarion opens in the menu bar without showing its window. Move the app to Applications first, because the computer remembers where it was when you turned this on. Press the button again to turn it off.
-
-## Your data
-
-Your people, home, rounds and settings are stored only on your computer. The map asks OpenStreetMap for the area you are looking at, and **Near me** asks for a rectangle around your home.
+Your people, home, rounds and settings are stored only on your computer. The map asks OpenStreetMap for the area you are looking at, **Near me** asks for a rectangle around your home, and **Directions** opens a map with the church's position. Save a backup before moving to a new computer.
 
 Fasting follows general Greek practice and varies. Your parish or spiritual father has the last word.

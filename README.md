@@ -8,25 +8,37 @@ A desktop app for the day in the Orthodox church year, as kept in Greece, with a
 
 ## What it does
 
-- **Synaxarion:** the day's feasts, name days, fast and tone, the week ahead, a month view, memorial dates, short daily prayers in Greek, and your own people's name days with reminders. Everything you enter can be saved to a backup file and restored.
-- **Lumen Grid:** churches and monasteries on a living map with country names and, for churches abroad, Greek or English names where the map has them, with search and "celebrating near me".
-- **Your parish:** mark it, and give any church its real feast day, fixed or moving with Pascha.
-- **Churches visited:** tick the churches and monasteries you have been to, with the date.
-- **All of Greece:** download every church once, for search and Near me without waiting.
-- **Prayer rope:** 33, 50 or 100 knots.
-- **Add to calendar:** your people's name days and your parish's feast, for any calendar app.
-- **Start at login:** open quietly in the menu bar when the computer starts.
-- **Menu bar:** today's feast and fast. Closing the window keeps the app there, so reminders and bells go on; Quit ends it.
-- **Byzantine time, bells and semantron, Pascha countdown, season colours.**
-- **Themes:** Neon, Byzantine, Classical and Medieval, picked from the Theme menu in the bottom right corner.
+**The day**
+- The feast, name days, fast and tone, the week ahead and a month view.
+- The Apostle and Gospel of the Liturgy for 2026 and 2027. Click one to read it in the original Greek, in Vamvas's translation or in English.
+- Short morning, evening and compline prayers in Greek.
+- A Pascha countdown, Byzantine time, bells and semantron.
 
-The calendar, prayer rope and clock work offline. The map needs a connection. Lives of the saints are not included yet: there is no source for them in Greek that this project has permission to reuse.
+**Your own**
+- Your people's name days, with reminders and a calendar file for any calendar app.
+- Memorial dates and Soul Saturdays.
+- A prayer rope of 33, 50 or 100 knots.
+- Backup and restore of everything you enter.
+
+**Lumen Grid**
+- Churches and monasteries on a living map with country names, search and "celebrating near me".
+- Greek or English names for churches abroad, where the map has them.
+- Mark your parish, set a church's real feast day, and tick the churches you have visited.
+- Download every church in Greece once, for search and Near me without waiting.
+
+**The app**
+- English and Greek; Neon, Byzantine, Classical and Medieval themes; colours that follow the season.
+- Today's feast and fast in the menu bar, and an option to start at login. Closing the window keeps the app there, so reminders and bells go on; Quit ends it.
+
+| Month | Daily prayers |
+| --- | --- |
+| ![Month view](docs/images/month.png) | ![Daily prayers](docs/images/prayers.png) |
+
+The calendar, readings, prayers, prayer rope and clock work offline. The map needs a connection. Lives of the saints are not included yet: there is no source for them in Greek that this project has permission to reuse.
 
 ![Lumen Grid, with sample churches](docs/images/map.png)
 
 *The map above shows a few sample churches. The app loads real ones from OpenStreetMap.*
-
-The day card also shows the references of the Apostle and Gospel for the Liturgy (2026 and 2027). Click a reference to read the passage, in the original Greek, in Vamvas's translation or in English.
 
 ## Install on a Mac
 
@@ -40,7 +52,7 @@ xattr -cr /Applications/Synaxarion.app
 
 ## Install on Windows or Linux
 
-From the same release, take the `.exe` or `.msi` for Windows, or the `.AppImage` or `.deb` for Linux. The apps are not signed, so Windows may warn before running: press **More info**, then **Run anyway**. These two builds are new and less tested than the Mac one.
+From the same release, take the `.exe` or `.msi` for Windows, or the `.AppImage` or `.deb` for Linux. The apps are not signed, so Windows may warn before running: press **More info**, then **Run anyway**. These two builds have not been tested yet.
 
 ## Build it yourself
 
@@ -59,7 +71,7 @@ cd desktop && cargo tauri build     # the desktop app
 | Name days | [alexstyl/Greek-namedays](https://github.com/alexstyl/Greek-namedays) (2016) | public domain; a few common names it lacks (George, Mark, Maria, Anna and relatives) are added by hand in `src/calendar.rs` |
 | Churches | OpenStreetMap, through the Overpass API; cached for a week | © OpenStreetMap contributors, ODbL |
 | Country names | Natural Earth | public domain |
-| Psalms in the daily prayers | Brenton's Greek Septuagint, from the [eBible corpus](https://github.com/BibleNLP/ebible), with a few places completed by hand | public domain |
+| Psalms in the daily prayers | Brenton's Greek Septuagint, from the [eBible corpus](https://github.com/BibleNLP/ebible), with a few places completed by hand; Psalm 69 as church books read it | public domain |
 | Coastlines | Natural Earth for the wide view, OpenStreetMap up close | public domain; ODbL |
 
 Fasting follows general Greek practice and varies between places and people. Your parish or spiritual father has the last word. Corrections are welcome.
