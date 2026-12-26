@@ -5,6 +5,7 @@ pub mod calendar;
 pub mod churches;
 pub mod ics;
 pub mod land;
+mod memorials;
 pub mod readings;
 
 use serde_json::{json, Value};
@@ -275,6 +276,13 @@ impl Engine {
             "/api/month" => match value(query, "date").and_then(date) {
                 Some(day) => json_answer(calendar::month(day)),
                 None => bad(),
+            },
+            "/api/memorials" => match (value(query, "death").and_then(date), value(query, "today").and_then(date)) {
+                (death, Some(today)) => json_answer(json!({
+                    "list": death.map(|d| memorials::after(d, today)),
+                    "souls": memorials::soul_saturdays(today),
+                })),
+                _ => bad(),
             },
             "/api/find" => match (value(query, "name"), value(query, "date").and_then(date)) {
                 (Some(name), Some(day)) => json_answer(

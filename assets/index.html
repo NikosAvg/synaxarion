@@ -197,6 +197,12 @@
       <button id="export" style="margin-top:8px" data-el="ΣΤΟ ΗΜΕΡΟΛΟΓΙΟ">ADD TO CALENDAR</button>
       <div id="export-note" class="dim" hidden></div>
     </section>
+    <section class="box"><h2 data-el="ΜΝΗΜΟΣΥΝΑ">MEMORIALS</h2>
+      <input id="dead-name" placeholder="name" data-el-placeholder="όνομα" autocomplete="off" style="width:100%">
+      <div style="display:flex; gap:8px; margin-top:8px; align-items:center"><label class="dim" for="dead-date" data-el="Ημέρα κοίμησης">Date of repose</label><input id="dead-date" type="date" min="1924-01-01" style="flex:1; min-width:0"><button id="dead-add">+</button></div>
+      <div id="dead"></div>
+      <div id="souls" class="dim" style="margin-top:8px"></div>
+    </section>
     <section class="box"><h2 data-el="ΚΑΜΠΑΝΕΣ">BELLS</h2>
       <button id="ring" data-el="ΚΑΜΠΑΝΕΣ">BELLS</button> <button id="wood" data-el="ΣΗΜΑΝΤΡΟ">SEMANTRON</button>
       <div class="dim" style="margin:10px 0 4px" data-el="Να χτυπούν στις:">Ring at:</div><div id="hours"></div>
@@ -491,6 +497,62 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') turnMonth(-1);
   if (e.key === 'ArrowRight') turnMonth(1);
 });
+
+// Memorials for your own departed. Names and dates stay on this computer.
+let departed = [];
+try { departed = JSON.parse(localStorage.getItem('departed')) || []; } catch (e) {}
+const openDead = new Set();
+const keepDead = () => { try { localStorage.setItem('departed', JSON.stringify(departed)); } catch (e) {} };
+const memorialName = m => m.kind === 'year' ? (m.years === 1 ? t('1 year', '1 χρόνος') : t(`${m.years} years`, `${m.years} χρόνια`))
+  : { '3d':t('3rd day', 'Τριήμερο'), '9d':t('9th day', 'Εννιάμερο'), '40d':t('40 days', '40 ημέρες'),
+    '3m':t('3 months', '3 μήνες'), '6m':t('6 months', '6 μήνες'), '9m':t('9 months', '9 μήνες') }[m.kind];
+const SOULS = { meatfare:['before Meatfare', 'της Απόκρεω'], theodore:['of Saint Theodore', 'του Αγίου Θεοδώρου'], pentecost:['before Pentecost', 'της Πεντηκοστής'] };
+const full = s => new Date(s + 'T12:00').toLocaleDateString(t('en-GB', 'el-GR'), { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+const memorials = death => get(`api/memorials?today=${iso(new Date())}` + (death ? `&death=${death}` : ''));
+let deadTurn = 0;
+async function listDead() {
+  const turn = ++deadTurn, now = iso(new Date());
+  const all = await Promise.all(departed.map(p => memorials(p.date)));
+  const { souls } = await memorials();
+  if (turn !== deadTurn) return;
+  $('dead').replaceChildren(...departed.map((person, i) => {
+    const box = el('div'), head = el('div', '', 'row'), drop = el('button', '×');
+    const list = all[i].list || [], next = list.find(m => m.date >= now);
+    const who = el('span', person.name, 'jump');
+    who.onclick = () => { openDead.has(person) ? openDead.delete(person) : openDead.add(person); listDead(); };
+    drop.onclick = () => {
+      if (!confirm(t(`Remove ${person.name}?`, `Να αφαιρεθεί: ${person.name};`))) return;
+      departed = departed.filter(p => p !== person); keepDead(); listDead();
+    };
+    head.append(who, el('span', next ? `${memorialName(next)} · ${short(next.date)}` : '', 'dim'), drop);
+    box.append(head);
+    if (openDead.has(person)) {
+      for (const m of list) {
+        const item = el('div', '', m.date < now ? 'dim' : '');
+        item.style.margin = '6px 0';
+        item.append(el('div', `${memorialName(m)}: ${full(m.date)}`));
+        // The third and ninth day are kept on the day itself.
+        if (!['3d', '9d'].includes(m.kind)) item.append(el('div', `${t('Weekend', 'Σαββατοκύριακο')}: ${full(m.saturday)} · ${full(m.sunday)}`, 'dim'));
+        if (m.barred) item.append(el('div', t('No memorial on this date.', 'Αυτή την ημέρα δεν τελείται μνημόσυνο.'), 'dim'));
+        box.append(item);
+      }
+      box.append(el('div', t('The weekend is the last Saturday and Sunday on or before the date that allow a memorial. Your priest sets the day; your parish feast may also move it.',
+        'Το Σαββατοκύριακο είναι το τελευταίο Σάββατο και η τελευταία Κυριακή, έως την ημερομηνία, που επιτρέπουν μνημόσυνο. Την ημέρα την ορίζει ο ιερέας σας· και η πανήγυρη της ενορίας μπορεί να τη μεταθέσει.'), 'dim'));
+    }
+    return box;
+  }));
+  $('souls').replaceChildren(el('div', t('Soul Saturdays:', 'Ψυχοσάββατα:')), ...souls.map(s => el('div', `${full(s.date)} · ${t(...SOULS[s.which])}`)));
+}
+$('dead-date').max = iso(new Date());
+$('dead-add').onclick = () => {
+  const name = $('dead-name').value.trim(), date = $('dead-date').value;
+  const bad = !name ? $('dead-name') : !date || date > iso(new Date()) || date < '1924-01-01' ? $('dead-date') : null;
+  if (bad) { bad.focus(); return; }
+  const person = { name, date };
+  departed.push(person); openDead.add(person); keepDead();
+  $('dead-name').value = ''; $('dead-date').value = ''; listDead();
+};
+listDead();
 
 async function listPeople() {
   const rows = [];
@@ -1220,6 +1282,14 @@ async function remind(now = new Date()) {
     if (feastOn(m.feast, +day.slice(0, 4)) === dayMonth(day)) await once('parish ' + key, day, t('Your parish celebrates today', 'Η ενορία σας γιορτάζει σήμερα'), churchName(m) || '');
     else if (hour >= 18 && feastOn(m.feast, next.getFullYear()) === dayMonth(iso(next))) await once('parish eve ' + key, day, t('Your parish celebrates tomorrow', 'Η ενορία σας γιορτάζει αύριο'), churchName(m) || '');
   }
+  for (const person of departed) {
+    const { list } = await memorials(person.date);
+    for (const m of list || []) {
+      if (['3d', '9d'].includes(m.kind)) continue;
+      const ahead = Math.round((new Date(m.saturday + 'T12:00') - new Date(day + 'T12:00')) / 864e5);
+      if (ahead >= 0 && ahead <= 7) await once(`memorial ${person.name} ${m.saturday}`, 'sent', t('Memorial coming up', 'Πλησιάζει μνημόσυνο'), `${person.name} · ${memorialName(m)} · ${full(m.saturday)}`);
+    }
+  }
   if (hour < 18) return;
   const [a, b] = await Promise.all([get('api/day?date=' + day), get('api/day?date=' + iso(next))]);
   const strict = d => !['No fast', 'Fish allowed'].includes(d.fast);
@@ -1230,7 +1300,7 @@ function drawRemind() {
   $('remind').textContent = reminding ? t('REMINDERS ON', 'ΥΠΕΝΘΥΜΙΣΕΙΣ: ΝΑΙ') : t('REMINDERS OFF', 'ΥΠΕΝΘΥΜΙΣΕΙΣ: ΟΧΙ');
   $('remind').classList.toggle('on', reminding);
   $('remind-note').hidden = !reminding;
-  $('remind-note').textContent = t("Name days of your people, and the evening before a fast. They arrive while the app is open.", 'Γιορτές των δικών σας και την παραμονή μιας νηστείας. Έρχονται όσο η εφαρμογή είναι ανοιχτή.');
+  $('remind-note').textContent = t("Name days of your people, memorials, and the evening before a fast. They arrive while the app is open.", 'Γιορτές των δικών σας, μνημόσυνα και την παραμονή μιας νηστείας. Έρχονται όσο η εφαρμογή είναι ανοιχτή.');
 }
 $('remind').onclick = async () => {
   if (!reminding && !desktop) {
@@ -1251,7 +1321,7 @@ setInterval(remind, 10 * 60000);
 
 // A new day begins while the app is open.
 let dayNow = iso(new Date());
-setInterval(() => { if (iso(new Date()) !== dayNow) { dayNow = iso(new Date()); offset = 0; load().then(listPeople); } }, 60000);
+setInterval(() => { if (iso(new Date()) !== dayNow) { dayNow = iso(new Date()); offset = 0; load().then(listPeople); listDead(); } }, 60000);
 
 $('lang').textContent = greek ? 'EN' : 'ΕΛ';
 $('lang').onclick = () => {
