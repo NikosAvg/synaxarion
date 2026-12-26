@@ -13,6 +13,9 @@ pub struct Box4 {
     pub east: f64,
 }
 
+/// Which names a saved answer holds; an older one is asked for again.
+pub const NAMES: u64 = 2;
+
 /// The area to ask for: snapped outward to half degrees so that small moves
 /// reuse the cache. `true` means near enough to list every church; otherwise
 /// only monasteries. None when the view is too wide to ask at all.
@@ -77,20 +80,28 @@ pub fn parse(body: &str) -> Result<Value, String> {
             let lon = e["lon"].as_f64().or_else(|| e["center"]["lon"].as_f64())?;
             let name = tags["name:el"].as_str().or_else(|| tags["name"].as_str()).unwrap_or("");
             let monastery = tags["amenity"] == "monastery" || name.contains("Μονή");
-            Some(json!({"name": name, "lat": lat, "lon": lon, "monastery": monastery}))
+            let mut church = json!({"name": name, "lat": lat, "lon": lon, "monastery": monastery});
+            // For churches abroad: the English name, and the one written there.
+            if let Some(en) = tags["name:en"].as_str().or_else(|| tags["int_name"].as_str()) {
+                church["en"] = en.into();
+            }
+            if let Some(local) = tags["name"].as_str().filter(|l| *l != name) {
+                church["local"] = local.into();
+            }
+            Some(church)
         })
         .collect())
 }
 
 /// Every church and monastery in Greece, in one large request.
 pub fn fetch_greece() -> Result<Value, String> {
-    let ask = r#"[out:json][timeout:180];area["ISO3166-1"="GR"]["admin_level"="2"]->.gr;(nwr["amenity"="place_of_worship"]["religion"="christian"](area.gr);nwr["amenity"="monastery"](area.gr););out center tags;"#;
-    Ok(json!({"list": parse(&send(ask, 200)?)?}))
+    let ask = r#"[out:json][timeout:180];area["ISO3166-1"="GR"]["admin_level"="2"]->.gr;(nwr["amenity"="place_of_worship"]["religion"="christian"](area.gr);nwr["amenity"="monastery"](area.gr););out center;"#;
+    Ok(json!({"list": parse(&send(ask, 200)?)?, "names": NAMES}))
 }
 
 pub fn fetch(b: Box4, near: bool) -> Result<Value, String> {
     let body = send(&query(b, near), 60)?;
-    Ok(json!({"list": parse(&body)?, "coast": coast(&body)}))
+    Ok(json!({"list": parse(&body)?, "coast": coast(&body), "names": NAMES}))
 }
 
 fn send(ask: &str, seconds: u64) -> Result<String, String> {
@@ -131,6 +142,17 @@ mod tests {
         assert_eq!(list.as_array().unwrap().len(), 2);
         assert_eq!(list[1]["monastery"], true);
         assert!(parse("<html>").is_err());
+    }
+
+    #[test]
+    fn keeps_the_names_of_churches_abroad() {
+        let body = r#"{"elements":[{"lat":1,"lon":2,"tags":{"name":"Свети Никола","name:el":"Άγιος Νικόλαος","name:en":"Saint Nicholas"}},
+            {"lat":3,"lon":4,"tags":{"name":"Άγιος Δημήτριος"}}]}"#;
+        let list = parse(body).unwrap();
+        assert_eq!(list[0]["name"], "Άγιος Νικόλαος");
+        assert_eq!(list[0]["en"], "Saint Nicholas");
+        assert_eq!(list[0]["local"], "Свети Никола");
+        assert!(list[1].get("local").is_none() && list[1].get("en").is_none());
     }
 
     #[test]

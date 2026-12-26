@@ -187,7 +187,7 @@ impl Engine {
         let file = self.home.join(format!("map_{key}.json"));
         let fresh = std::fs::metadata(&file).and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_some_and(|age| age.as_secs() < WEEK);
         let cached: Option<Value> = std::fs::read(&file).ok().and_then(|b| serde_json::from_slice(&b).ok());
-        if fresh {
+        if fresh && cached.as_ref().is_some_and(|c| c["names"] == churches::NAMES) {
             if let Some(list) = &cached {
                 let list = filled(list.clone(), area);
                 let reply = with(Some(&list), json!({"near": near}));
@@ -239,7 +239,9 @@ impl Engine {
         let mut take = |list: &Value| {
             for church in list.as_array().into_iter().flatten() {
                 let name = calendar::plain(church["name"].as_str().unwrap_or(""));
-                if found.len() < 2000 && words.iter().all(|w| name.contains(w)) {
+                // Any of its names will do: Greek, English or the local one.
+                let any = ["en", "local"].iter().fold(name.clone(), |all, k| all + " " + &calendar::plain(church[*k].as_str().unwrap_or("")));
+                if found.len() < 2000 && words.iter().all(|w| any.contains(w)) {
                     found.insert(format!("{name} {} {}", church["lat"], church["lon"]), church.clone());
                 }
             }

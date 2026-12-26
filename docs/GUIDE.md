@@ -41,6 +41,7 @@ Type a name in Greek, such as `Μαρία`, and press **+**. The list shows when
 - Drag to move and scroll to zoom. **ATHOS**, **METEORA** and **CORFU** jump there.
 - The wide view shows monasteries. Zoom in to see churches and the real coastline. The first load of an area can take a minute.
 - Press an icon for its name and **Directions**.
+- A church abroad is named in the app's language when OpenStreetMap has that name, with the local name under it. Where there is no Greek name, the English one is used; where there is neither, the local one. After updating the app, press **Update Greece** once if you had downloaded it.
 - A **gold** icon with pulses has a name that matches today's feast or saints. This is a guess from the name, so check before you set out.
 - **Find a church** (top left) searches the areas you have already opened. A short stem such as `σπυριδ` finds more forms.
 - **All of Greece:** **Download all of Greece** (bottom left) saves every church on your computer, so search and Near me cover the whole country. It can take a few minutes. Press **Update Greece** now and then.

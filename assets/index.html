@@ -352,7 +352,7 @@ $('export').onclick = async () => {
   const parish = Object.values(marks).find(m => m.parish && m.feast);
   if (!people.length && !parish) { say(t('Add a name to My people first.', 'Προσθέστε πρώτα ένα όνομα.')); return; }
   const query = [`date=${iso(new Date())}`, `lang=${greek ? 'el' : 'en'}`, ...people.map(p => `name=${encodeURIComponent(p)}`)];
-  if (parish) query.push(`church=${encodeURIComponent(parish.name || '')}`, `feast=${encodeURIComponent(parish.feast)}`);
+  if (parish) query.push(`church=${encodeURIComponent(churchName(parish) || '')}`, `feast=${encodeURIComponent(parish.feast)}`);
   if (desktop) {
     const done = await get('api/export?' + query.join('&')).then(() => true, () => false);
     say(done ? t('Saved to Downloads and opened in your calendar app.', 'Αποθηκεύτηκε στις Λήψεις και άνοιξε στο ημερολόγιο.') : t('Could not save the file.', 'Δεν ήταν δυνατή η αποθήκευση.'));
@@ -559,7 +559,7 @@ async function ask() {
   const found = await get(`api/churches?area=${[s, w, n, e].map(v => v.toFixed(3)).join(',')}`)
     .catch(() => ({ error: 'Could not load the map data.' }));
   if (turn !== mapTurn) return; // the map has moved on since
-  if (found.list) { churches = found.list; coast = found.coast || []; shore = found.land || []; }
+  if (found.list) { learn(found.list); churches = found.list; coast = found.coast || []; shore = found.land || []; }
   $('loading').hidden = !found.pending;
   $('status').textContent = found.wide ? t('Zoom in to light the churches.', 'Ζουμάρετε για να ανάψουν οι ναοί.')
     : found.error && found.list ? t(`${found.list.length} shown from saved data`, `${found.list.length} από τα αποθηκευμένα`)
@@ -584,7 +584,7 @@ async function search() {
   $('hits').hidden = text.length < 3;
   $('hits').replaceChildren(...list.map(({ c, d }) => {
     const row = el('div', '', 'row');
-    row.append(el('span', c.name), el('span', `${d < 10 ? d.toFixed(1) : Math.round(d)} ${t('km', 'χλμ')}`, 'dim'));
+    row.append(el('span', churchName(c)), el('span', `${d < 10 ? d.toFixed(1) : Math.round(d)} ${t('km', 'χλμ')}`, 'dim'));
     row.onclick = () => {
       $('hits').hidden = true; $('q').blur();
       Object.assign(view, { lat:c.lat, lon:c.lon, zoom:Math.max(view.zoom, 30) });
@@ -633,6 +633,11 @@ const directions = c => {
 };
 // What you have told the app about a church: that it is your parish, or its
 // real feast day, which then replaces the guess from its name.
+// A church's name in the language of the app, where the map has it.
+const churchName = c => t(c.en || c.name, /\p{Script=Greek}/u.test(c.name) ? c.name : c.en || c.name);
+// The name written there, when it is not the one shown.
+const localName = c => [c.local, c.name].find(n => n && n !== churchName(c)) || '';
+const titled = c => churchName(c) || t('no name on the map', 'χωρίς όνομα στον χάρτη');
 let marks = {};
 try { marks = JSON.parse(localStorage.getItem('marks')) || {}; } catch (e) {}
 const markKey = c => `${c.lat.toFixed(5)},${c.lon.toFixed(5)}`;
@@ -654,10 +659,21 @@ function isLit(c) {
   return (today?.stems || []).some(s => plain(c.name).includes(s));
 }
 function mark(c, change) {
-  const key = markKey(c), now = { name:c.name, lat:c.lat, lon:c.lon, monastery:!!c.monastery, ...marks[key], ...change };
+  const key = markKey(c), now = { name:c.name, en:c.en, local:c.local, lat:c.lat, lon:c.lon, monastery:!!c.monastery, ...marks[key], ...change };
   if (now.parish || now.feast || now.visited) marks[key] = now; else delete marks[key];
   try { localStorage.setItem('marks', JSON.stringify(marks)); } catch (e) {}
   paint(); select(c, isLit(c)); near(); visits();
+}
+function learn(list) {
+  let news = false;
+  for (const c of list) {
+    const m = marks[markKey(c)];
+    if (!m || (m.en === c.en && m.local === c.local && m.name === c.name) || (!c.en && !c.local)) continue;
+    Object.assign(m, { name:c.name, en:c.en, local:c.local }); news = true;
+  }
+  if (!news) return;
+  try { localStorage.setItem('marks', JSON.stringify(marks)); } catch (e) {}
+  visits();
 }
 // Where you have been, the latest visit first.
 function visits() {
@@ -668,7 +684,9 @@ function visits() {
     : t('None yet. Press a church on the map, then "I have been here".', 'Κανένα ακόμη. Πατήστε έναν ναό στον χάρτη και μετά «Προσκύνησα εδώ».');
   $('visits').replaceChildren(el('h2', t('VISITED', 'ΠΡΟΣΚΥΝΗΜΑΤΑ')), el('div', note, 'dim'), ...all.map(c => {
     const row = el('div', '', 'row');
-    row.append(el('span', c.name || t('no name on the map', 'χωρίς όνομα στον χάρτη')), el('span', c.visited.split('-').reverse().join('/'), 'dim'));
+    const who = el('span', titled(c));
+    if (localName(c)) who.append(el('div', localName(c), 'dim'));
+    row.append(who, el('span', c.visited.split('-').reverse().join('/'), 'dim'));
     row.onclick = () => { Object.assign(view, { lat:c.lat, lon:c.lon, zoom:Math.max(view.zoom, 30) }); select(c, isLit(c)); moved(); };
     return row;
   }));
@@ -720,7 +738,7 @@ function marking(c) {
 function select(c, lit) {
   $('picked').hidden = false;
   const go = el('button', t('DIRECTIONS', 'ΟΔΗΓΙΕΣ')); go.onclick = () => directions(c);
-  $('picked').replaceChildren(el('h2', c.monastery ? t('MONASTERY', 'ΜΟΝΑΣΤΗΡΙ') : t('CHURCH', 'ΝΑΟΣ')), el('div', c.name || t('no name on the map', 'χωρίς όνομα στον χάρτη')), el('div', lit ? t('celebrating today', 'γιορτάζει σήμερα') : '', 'dim'), go, marking(c), visited(c));
+  $('picked').replaceChildren(el('h2', c.monastery ? t('MONASTERY', 'ΜΟΝΑΣΤΗΡΙ') : t('CHURCH', 'ΝΑΟΣ')), el('div', titled(c)), el('div', localName(c), 'dim'), el('div', lit ? t('celebrating today', 'γιορτάζει σήμερα') : '', 'dim'), go, marking(c), visited(c));
 }
 function chooseHome() {
   choosing = true; clearTimeout(looking);
@@ -746,7 +764,7 @@ async function near() {
   const change = el('button', t('CHANGE HOME', 'ΑΛΛΑΓΗ ΣΠΙΤΙΟΥ')); change.onclick = chooseHome;
   $('near').replaceChildren(el('h2', t('CELEBRATING NEAR YOU', 'ΓΙΟΡΤΑΖΟΥΝ ΚΟΝΤΑ ΣΑΣ')), el('div', note, 'dim'), ...list.map(({ c, d, lit }) => {
     const row = el('div', '', 'row');
-    row.append(el('span', c.name || t('no name on the map', 'χωρίς όνομα στον χάρτη'), lit ? 'lit' : ''), el('span', `${d < 10 ? d.toFixed(1) : Math.round(d)} ${t('km', 'χλμ')}`, 'dim'));
+    row.append(el('span', titled(c), lit ? 'lit' : ''), el('span', `${d < 10 ? d.toFixed(1) : Math.round(d)} ${t('km', 'χλμ')}`, 'dim'));
     row.onclick = () => { Object.assign(view, { lat:c.lat, lon:c.lon, zoom:Math.max(view.zoom, 30) }); select(c, lit); moved(); };
     return row;
   }), change);
@@ -1127,8 +1145,8 @@ async function remind(now = new Date()) {
   // Your parish's feast, if you have given its date.
   for (const [key, m] of Object.entries(marks)) {
     if (!m.parish || !m.feast) continue;
-    if (feastOn(m.feast, +day.slice(0, 4)) === dayMonth(day)) await once('parish ' + key, day, t('Your parish celebrates today', 'Η ενορία σας γιορτάζει σήμερα'), m.name || '');
-    else if (hour >= 18 && feastOn(m.feast, next.getFullYear()) === dayMonth(iso(next))) await once('parish eve ' + key, day, t('Your parish celebrates tomorrow', 'Η ενορία σας γιορτάζει αύριο'), m.name || '');
+    if (feastOn(m.feast, +day.slice(0, 4)) === dayMonth(day)) await once('parish ' + key, day, t('Your parish celebrates today', 'Η ενορία σας γιορτάζει σήμερα'), churchName(m) || '');
+    else if (hour >= 18 && feastOn(m.feast, next.getFullYear()) === dayMonth(iso(next))) await once('parish eve ' + key, day, t('Your parish celebrates tomorrow', 'Η ενορία σας γιορτάζει αύριο'), churchName(m) || '');
   }
   if (hour < 18) return;
   const [a, b] = await Promise.all([get('api/day?date=' + day), get('api/day?date=' + iso(next))]);
