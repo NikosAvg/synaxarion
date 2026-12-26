@@ -46,8 +46,15 @@ function mark(c, change) {
 function learn(list) {
   let news = false;
   for (const c of list) {
+    // A mark made on a double of this church, since merged into it.
+    for (const [lat, lon] of c.also || []) {
+      const old = markKey({ lat, lon });
+      if (!marks[old]) continue;
+      marks[markKey(c)] = { ...marks[old], ...marks[markKey(c)], lat:c.lat, lon:c.lon };
+      delete marks[old]; news = true;
+    }
     const m = marks[markKey(c)];
-    if (!m || (m.en === c.en && m.local === c.local && m.name === c.name) || (!c.en && !c.local)) continue;
+    if (!m || (m.en === c.en && m.local === c.local && m.name === c.name) || (!c.name && !c.en && !c.local)) continue;
     Object.assign(m, { name:c.name, en:c.en, local:c.local }); news = true;
   }
   if (!news) return;

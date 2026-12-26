@@ -2,6 +2,7 @@
 //! service. Answers are cached for a week to keep the requests few.
 
 use serde_json::{json, Value};
+use std::collections::HashMap;
 use std::io::Read;
 use std::time::Duration;
 
@@ -14,7 +15,7 @@ pub struct Box4 {
 }
 
 /// Which names a saved answer holds; an older one is asked for again.
-pub const NAMES: u64 = 2;
+pub const NAMES: u64 = 3;
 
 /// The area to ask for: snapped outward to half degrees so that small moves
 /// reuse the cache. `true` means near enough to list every church; otherwise
@@ -36,6 +37,9 @@ pub fn request(view: &str) -> Option<(Box4, bool)> {
     Some((Box4 { south: down(s), west: down(w), north: up(no), east: up(e) }, near))
 }
 
+/// The outlines of the church buildings, to tell when a point is one of them.
+const OUTLINES: &str = r#"way.all["building"]["amenity"="place_of_worship"];out geom qt;"#;
+
 pub fn query(b: Box4, near: bool) -> String {
     let at = format!("({},{},{},{})", b.south, b.west, b.north, b.east);
     let what = if near {
@@ -46,7 +50,7 @@ pub fn query(b: Box4, near: bool) -> String {
     // The bundled map is far too coarse up close, where churches by the shore
     // would seem to stand in the sea, so ask for the real coastline as well.
     let coast = if near { format!("way[\"natural\"=\"coastline\"]{at};out geom qt;") } else { String::new() };
-    format!("[out:json][timeout:50];({what});out center 4000;{coast}")
+    format!("[out:json][timeout:50];({what})->.all;.all out center 4000;{OUTLINES}{coast}")
 }
 
 /// The coastline pieces of an answer, each a line of [lon, lat] points.
@@ -66,7 +70,7 @@ pub fn coast(body: &str) -> Value {
 pub fn parse(body: &str) -> Result<Value, String> {
     let all: Value = serde_json::from_str(body).map_err(|e| format!("unreadable answer: {e}"))?;
     let elements = all["elements"].as_array().ok_or("no list in the answer")?;
-    Ok(elements
+    let found = elements
         .iter()
         .filter_map(|e| {
             let tags = &e["tags"];
@@ -78,7 +82,11 @@ pub fn parse(body: &str) -> Result<Value, String> {
             }
             let lat = e["lat"].as_f64().or_else(|| e["center"]["lat"].as_f64())?;
             let lon = e["lon"].as_f64().or_else(|| e["center"]["lon"].as_f64())?;
-            let name = tags["name:el"].as_str().or_else(|| tags["name"].as_str()).unwrap_or("");
+            // Some carry their name only in one of the other name fields.
+            let name = ["name:el", "name", "official_name:el", "official_name", "alt_name:el", "alt_name", "loc_name"]
+                .iter()
+                .find_map(|k| tags[*k].as_str())
+                .map_or("", |n| n.split(';').next().unwrap_or("").trim());
             let monastery = tags["amenity"] == "monastery" || name.contains("Μονή");
             let mut church = json!({"name": name, "lat": lat, "lon": lon, "monastery": monastery});
             // For churches abroad: the English name, and the one written there.
@@ -88,15 +96,91 @@ pub fn parse(body: &str) -> Result<Value, String> {
             if let Some(local) = tags["name"].as_str().filter(|l| *l != name) {
                 church["local"] = local.into();
             }
-            Some(church)
+            Some((e, church))
         })
-        .collect())
+        .collect();
+    Ok(merge(elements, found))
+}
+
+/// A church is sometimes mapped twice, as its building and as a point inside
+/// it. Only that is merged, never two churches that merely stand close, and a
+/// point inside with a different name stays.
+fn merge(elements: &[Value], found: Vec<(&Value, Value)>) -> Value {
+    let at = |c: &Value| (c["lon"].as_f64().unwrap_or(0.0), c["lat"].as_f64().unwrap_or(0.0));
+    let cell = |v: f64| (v * 100.0).floor() as i64;
+    let mut points: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
+    let mut buildings: HashMap<u64, usize> = HashMap::new();
+    for (i, (e, church)) in found.iter().enumerate() {
+        if e["type"] == "node" && e["tags"]["amenity"] == "place_of_worship" {
+            let (x, y) = at(church);
+            points.entry((cell(x), cell(y))).or_default().push(i);
+        } else if e["type"] == "way" {
+            if let Some(id) = e["id"].as_u64() {
+                buildings.insert(id, i);
+            }
+        }
+    }
+    let mut list: Vec<Option<Value>> = found.into_iter().map(|(_, c)| Some(c)).collect();
+    for outline in elements.iter().filter(|e| e["geometry"].is_array()) {
+        let Some(&building) = outline["id"].as_u64().and_then(|id| buildings.get(&id)) else { continue };
+        let ring: Vec<(f64, f64)> = outline["geometry"].as_array().into_iter().flatten().filter_map(|p| Some((p["lon"].as_f64()?, p["lat"].as_f64()?))).collect();
+        if ring.len() < 4 || ring.first() != ring.last() {
+            continue;
+        }
+        let span = |v: fn(&(f64, f64)) -> f64| ring.iter().map(v).fold((f64::MAX, f64::MIN), |(lo, hi), v| (lo.min(v), hi.max(v)));
+        let ((west, east), (south, north)) = (span(|p| p.0), span(|p| p.1));
+        for x in cell(west)..=cell(east) {
+            for y in cell(south)..=cell(north) {
+                for &point in points.get(&(x, y)).into_iter().flatten() {
+                    let (Some(p), Some(b)) = (&list[point], &list[building]) else { continue };
+                    if !within(at(p), &ring) {
+                        continue;
+                    }
+                    let (pn, bn) = (p["name"].as_str().unwrap_or(""), b["name"].as_str().unwrap_or(""));
+                    // Which one goes: the one that says nothing the other does not.
+                    let (gone, kept) = if pn.is_empty() || pn == bn {
+                        (point, building)
+                    } else if bn.is_empty() {
+                        (building, point)
+                    } else {
+                        continue;
+                    };
+                    let Some(old) = list[gone].take() else { continue };
+                    let Some(church) = list[kept].as_mut() else { continue };
+                    for key in ["en", "local"] {
+                        if church.get(key).is_none() {
+                            if let Some(v) = old.get(key) {
+                                church[key] = v.clone();
+                            }
+                        }
+                    }
+                    if old["monastery"] == true {
+                        church["monastery"] = true.into();
+                    }
+                    // Where it was, so that a mark made there moves along.
+                    let mut also = church["also"].as_array().cloned().unwrap_or_default();
+                    also.push(json!([old["lat"], old["lon"]]));
+                    also.extend(old["also"].as_array().cloned().unwrap_or_default());
+                    church["also"] = also.into();
+                }
+            }
+        }
+    }
+    list.into_iter().flatten().collect()
+}
+
+fn within(p: (f64, f64), ring: &[(f64, f64)]) -> bool {
+    ring.windows(2).fold(false, |inside, w| {
+        let ((ax, ay), (bx, by)) = (w[0], w[1]);
+        let crosses = (ay > p.1) != (by > p.1) && p.0 < ax + (p.1 - ay) / (by - ay) * (bx - ax);
+        inside != crosses
+    })
 }
 
 /// Every church and monastery in Greece, in one large request.
 pub fn fetch_greece() -> Result<Value, String> {
-    let ask = r#"[out:json][timeout:180];area["ISO3166-1"="GR"]["admin_level"="2"]->.gr;(nwr["amenity"="place_of_worship"]["religion"="christian"](area.gr);nwr["amenity"="monastery"](area.gr););out center;"#;
-    Ok(json!({"list": parse(&send(ask, 200)?)?, "names": NAMES}))
+    let ask = r#"[out:json][timeout:180];area["ISO3166-1"="GR"]["admin_level"="2"]->.gr;(nwr["amenity"="place_of_worship"]["religion"="christian"](area.gr);nwr["amenity"="monastery"](area.gr);)->.all;.all out center;"#;
+    Ok(json!({"list": parse(&send(&format!("{ask}{OUTLINES}"), 200)?)?, "names": NAMES}))
 }
 
 pub fn fetch(b: Box4, near: bool) -> Result<Value, String> {
@@ -153,6 +237,30 @@ mod tests {
         assert_eq!(list[0]["en"], "Saint Nicholas");
         assert_eq!(list[0]["local"], "Свети Никола");
         assert!(list[1].get("local").is_none() && list[1].get("en").is_none());
+    }
+
+    #[test]
+    fn merges_only_a_point_inside_its_own_building() {
+        let square = r#""geometry":[{"lat":0,"lon":0},{"lat":0,"lon":1},{"lat":1,"lon":1},{"lat":1,"lon":0},{"lat":0,"lon":0}]"#;
+        let answer = |building: &str, point: &str, lat: f64| {
+            let body = format!(
+                r#"{{"elements":[{{"type":"way","id":7,"center":{{"lat":0.5,"lon":0.5}},"tags":{{"amenity":"place_of_worship"{building}}}}},
+                {{"type":"node","id":8,"lat":{lat},"lon":0.2,"tags":{{"amenity":"place_of_worship"{point}}}}},
+                {{"type":"way","id":7,"tags":{{"amenity":"place_of_worship"}},{square}}}]}}"#
+            );
+            parse(&body).unwrap().as_array().unwrap().clone()
+        };
+        // An unnamed point inside is the same church, and so is one of the same name.
+        let one = answer(r#","name":"Α""#, "", 0.3);
+        assert_eq!((one.len(), &one[0]["name"]), (1, &json!("Α")));
+        assert_eq!(one[0]["also"], json!([[0.3, 0.2]]));
+        assert_eq!(answer(r#","name":"Α""#, r#","name":"Α""#, 0.3).len(), 1);
+        // A named point in an unnamed building keeps its name.
+        let named = answer("", r#","alt_name":"Β;Γ""#, 0.3);
+        assert_eq!((named.len(), &named[0]["name"]), (1, &json!("Β")));
+        // A different name, or a point outside, is another church.
+        assert_eq!(answer(r#","name":"Α""#, r#","name":"Β""#, 0.3).len(), 2);
+        assert_eq!(answer(r#","name":"Α""#, "", 1.5).len(), 2);
     }
 
     #[test]
