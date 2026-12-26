@@ -26,6 +26,10 @@ Type a name in Greek, such as `Μαρία`, and press **+**. The list shows when
 
 **Reminders** sends a notification for their name days (on the day from 09:00, and the evening before from 18:00) and on the evening before a fast begins. The app must be open. If nothing appears, allow Synaxarion under *System Settings → Notifications*.
 
+## Daily prayers
+
+**PRAYERS** on the day card opens short morning and evening prayers and a shortened Small Compline, in the original Greek. It opens on the one for the time of day. These are not the full services: see a Horologion, and ask your spiritual father what rule suits you.
+
 ## Memorials
 
 Under **Memorials**, type a name and the date of repose and press **+**. Press the name for the 3rd and 9th day, 40 days, 3, 6 and 9 months and the yearly dates, counting the day of death as the first day. From 40 days on, a Saturday and Sunday are suggested: the last ones on or before the date that allow a memorial. None is suggested from Lazarus Saturday to Thomas Sunday, on Ascension and Pentecost, or on the great feasts of the Lord and the Theotokos. The three Soul Saturdays are listed below.

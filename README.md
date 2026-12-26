@@ -8,7 +8,7 @@ A desktop app for the day in the Orthodox church year, as kept in Greece, with a
 
 ## What it does
 
-- **Synaxarion:** the day's feasts, name days, fast and tone, the week ahead, a month view, memorial dates, and your own people's name days with reminders.
+- **Synaxarion:** the day's feasts, name days, fast and tone, the week ahead, a month view, memorial dates, short daily prayers in Greek, and your own people's name days with reminders.
 - **Lumen Grid:** churches and monasteries on a living map with country names and, for churches abroad, Greek or English names where the map has them, with search and "celebrating near me".
 - **Your parish:** mark it, and give any church its real feast day, fixed or moving with Pascha.
 - **Churches visited:** tick the churches and monasteries you have been to, with the date.
@@ -59,6 +59,7 @@ cd desktop && cargo tauri build     # the desktop app
 | Name days | [alexstyl/Greek-namedays](https://github.com/alexstyl/Greek-namedays) (2016) | public domain; a few common names it lacks (George, Mark, Maria, Anna and relatives) are added by hand in `src/calendar.rs` |
 | Churches | OpenStreetMap, through the Overpass API; cached for a week | © OpenStreetMap contributors, ODbL |
 | Country names | Natural Earth | public domain |
+| Psalms in the daily prayers | Brenton's Greek Septuagint, from the [eBible corpus](https://github.com/BibleNLP/ebible), with a few places completed by hand | public domain |
 | Coastlines | Natural Earth for the wide view, OpenStreetMap up close | public domain; ODbL |
 
 Fasting follows general Greek practice and varies between places and people. Your parish or spiritual father has the last word. Corrections are welcome.

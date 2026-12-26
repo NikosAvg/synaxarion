@@ -17,6 +17,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 const PAGE: &str = include_str!("../assets/index.html");
 const LAND: &str = include_str!("../assets/land.json");
 const COUNTRIES: &str = include_str!("../assets/countries.json");
+const PRAYERS: &str = include_str!("../assets/prayers.json");
 const WEEK: u64 = 7 * 86_400;
 
 #[derive(Default)]
@@ -269,6 +270,7 @@ impl Engine {
             "/" => (200, "text/html; charset=utf-8", PAGE.as_bytes().to_vec()),
             "/land.json" => (200, "application/json", LAND.as_bytes().to_vec()),
             "/countries.json" => (200, "application/json", COUNTRIES.as_bytes().to_vec()),
+            "/prayers.json" => (200, "application/json", PRAYERS.as_bytes().to_vec()),
             "/api/day" => match value(query, "date").and_then(date) {
                 Some(day) => json_answer(calendar::about(day)),
                 None => bad(),

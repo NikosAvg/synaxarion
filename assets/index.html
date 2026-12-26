@@ -22,6 +22,14 @@
   #passage[hidden] { display:none }
   #passage .box { width:min(680px, 100%); max-height:100%; display:flex; flex-direction:column; background:var(--bg) }
   #passage-bar { display:flex; gap:8px; align-items:center }
+  #prayers { position:fixed; inset:0; z-index:10; background:#000a; display:flex; align-items:center; justify-content:center; padding:24px }
+  #prayers[hidden] { display:none }
+  #prayers .box { width:min(680px, 100%); max-height:100%; display:flex; flex-direction:column; background:var(--bg) }
+  #prayers-bar { display:flex; gap:8px; align-items:center }
+  #prayers-bar h2 { flex:1; margin:0 }
+  #prayers-which { display:flex; gap:8px; margin-top:10px }
+  #prayers-text { overflow-y:auto; margin:12px 0; font-size:18px; line-height:1.7 }
+  #prayers-text p { margin:0 0 12px }
   #month { position:fixed; inset:0; z-index:9; background:#000a; display:flex; align-items:center; justify-content:center; padding:24px }
   #month[hidden] { display:none }
   #month .box { width:min(980px, 100%); max-height:100%; overflow-y:auto; background:var(--bg) }
@@ -149,6 +157,12 @@
   <div id="month-bar"><button id="month-prev">◀</button><h2 id="month-title"></h2><button id="month-next">▶</button><button id="month-close">✕</button></div>
   <div id="month-days"></div>
 </div></div>
+<div id="prayers" hidden><div class="box" role="dialog" aria-modal="true">
+  <div id="prayers-bar"><h2 data-el="ΠΡΟΣΕΥΧΕΣ">PRAYERS</h2><button id="prayers-close">✕</button></div>
+  <div id="prayers-which"><button data-s="morning" data-el="ΠΡΩΙΝΗ">MORNING</button><button data-s="evening" data-el="ΒΡΑΔΙΝΗ">EVENING</button><button data-s="compline" data-el="ΑΠΟΔΕΙΠΝΟ">COMPLINE</button></div>
+  <div id="prayers-text" lang="grc"></div>
+  <div class="dim" data-el="Σύντομη μορφή, στο πρωτότυπο. Για την πλήρη ακολουθία δείτε το Ωρολόγιο. Ψαλμοί: Εβδομήκοντα (έκδοση Brenton).">A short form, in the original Greek. See a Horologion for the full service. Psalms: the Septuagint (Brenton's edition).</div>
+</div></div>
 <div id="passage" hidden role="dialog" aria-modal="true" aria-labelledby="passage-title">
   <div class="box">
     <div id="passage-bar"><h2 id="passage-title"></h2><button id="passage-close">✕</button></div>
@@ -168,7 +182,7 @@
   <div>
     <section class="box">
       <div id="candle" role="button" aria-label="Ring the bells"></div>
-      <button id="prev">◀</button> <button id="now" data-el="ΣΗΜΕΡΑ">TODAY</button> <button id="next">▶</button> <button id="month-open" data-el="ΜΗΝΑΣ">MONTH</button>
+      <button id="prev">◀</button> <button id="now" data-el="ΣΗΜΕΡΑ">TODAY</button> <button id="next">▶</button> <button id="month-open" data-el="ΜΗΝΑΣ">MONTH</button> <button id="pray-open" data-el="ΠΡΟΣΕΥΧΕΣ">PRAYERS</button>
       <div id="date"></div>
       <div id="feasts"></div>
       <div id="fast"></div>
@@ -553,6 +567,30 @@ $('dead-add').onclick = () => {
   $('dead-name').value = ''; $('dead-date').value = ''; listDead();
 };
 listDead();
+
+// The daily prayers. Their text is Greek in either language of the app.
+let services = null;
+function pray(which) {
+  for (const b of document.querySelectorAll('[data-s]')) b.classList.toggle('on', b.dataset.s === which);
+  $('prayers-text').replaceChildren(...services[which].map(part => {
+    const box = el('div'), note = t(part.en || '', part.el || '');
+    if (note) box.append(el('div', note, 'dim'));
+    box.append(el('p', part.text));
+    return box;
+  }));
+  $('prayers-text').scrollTop = 0;
+}
+$('pray-open').onclick = async () => {
+  services ||= await get('prayers.json').catch(() => null);
+  if (!services) return;
+  const hour = new Date().getHours();
+  $('prayers').hidden = false; $('pray-open').blur();
+  pray(hour >= 4 && hour < 15 ? 'morning' : hour >= 15 && hour < 21 ? 'evening' : 'compline');
+};
+for (const b of document.querySelectorAll('[data-s]')) b.onclick = () => pray(b.dataset.s);
+$('prayers-close').onclick = () => { $('prayers').hidden = true; };
+$('prayers').onclick = e => { if (e.target === $('prayers')) $('prayers').hidden = true; };
+addEventListener('keydown', e => { if (e.key === 'Escape') $('prayers').hidden = true; });
 
 async function listPeople() {
   const rows = [];
