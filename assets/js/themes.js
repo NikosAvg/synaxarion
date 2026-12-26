@@ -10,7 +10,7 @@ function legend() {
 }
 
 // The look of the whole app. Seasons still shade it.
-const THEMES = { neon:['NEON', 'ΝΕΟΝ'], byzantine:['BYZANTINE', 'ΒΥΖΑΝΤΙΝΟ'], classical:['CLASSICAL', 'ΚΛΑΣΙΚΟ'], medieval:['MEDIEVAL', 'ΜΕΣΑΙΩΝΙΚΟ'] };
+const THEMES = { neon:['NEON', 'ΝΕΟΝ'], byzantine:['BYZANTINE', 'ΒΥΖΑΝΤΙΝΟ'], classical:['CLASSICAL', 'ΚΛΑΣΙΚΟ'], medieval:['MEDIEVAL', 'ΜΕΣΑΙΩΝΙΚΟ'], vigil:['VIGIL', 'ΑΓΡΥΠΝΙΑ'] };
 let theme = 'neon', ink = {};
 try { theme = localStorage.getItem('theme'); } catch (e) {}
 if (!THEMES[theme]) theme = 'neon';

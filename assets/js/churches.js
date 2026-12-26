@@ -91,17 +91,17 @@ function visits() {
 // The button and date for one church.
 function visited(c) {
   const box = el('div'), when = marks[markKey(c)]?.visited;
-  const been = el('button', t('I HAVE BEEN HERE', 'ΠΡΟΣΚΥΝΗΣΑ ΕΔΩ'), when ? 'on' : '');
+  const been = el('button', t('I HAVE BEEN HERE', 'ΠΡΟΣΚΥΝΗΣΑ ΕΔΩ'), when ? 'wide on' : 'wide');
   // Having been there, it is no longer one to go to.
   been.onclick = () => mark(c, when ? { visited:'' } : { visited:iso(new Date()), wish:false });
   const wished = marks[markKey(c)]?.wish;
-  const wish = el('button', t('I WANT TO VISIT', 'ΘΕΛΩ ΝΑ ΠΑΩ'), wished ? 'on' : '');
+  const wish = el('button', t('I WANT TO VISIT', 'ΘΕΛΩ ΝΑ ΠΑΩ'), wished ? 'wide on' : 'wide');
   wish.onclick = () => mark(c, { wish:!wished });
-  box.style.marginTop = '8px'; box.append(wish, ' ', been);
+  box.append(wish, been);
   if (when) {
     const date = el('input'); date.type = 'date'; date.value = when; date.max = iso(new Date());
     date.onchange = () => { if (date.value) mark(c, { visited:date.value }); };
-    date.style.marginTop = '8px'; box.append(el('br'), date);
+    date.className = 'wide'; box.append(date);
   }
   return box;
 }
@@ -109,21 +109,21 @@ function visited(c) {
 function naming(c) {
   const box = el('div'), mine = marks[markKey(c)]?.mine || '';
   if (!mine && (c.name || c.en || c.local)) return box;
-  const name = el('input'); name.value = mine; name.maxLength = 80; name.placeholder = t('its name', 'το όνομά του'); name.style.width = '210px';
-  const save = el('button', t('SAVE', 'ΟΚ'));
+  const name = el('input'); name.value = mine; name.maxLength = 80; name.placeholder = t('its name', 'το όνομά του');   const save = el('button', t('SAVE', 'ΟΚ'));
   save.onclick = () => mark(c, { mine:name.value.trim() });
   name.onkeydown = e => { if (e.key === 'Enter') save.click(); };
-  box.style.marginTop = '8px'; box.append(name, ' ', save);
+  const row = el('div', '', 'pair'); row.append(name, save);
+  box.append(row);
   if (mine) box.append(el('div', t('your name for it', 'το όνομα που δώσατε'), 'dim'));
   return box;
 }
 // The parish ring, and a date to set right.
 function marking(c) {
   const box = el('div'), known = marks[markKey(c)] || {};
-  const parish = el('button', t('MY PARISH', 'Η ΕΝΟΡΙΑ ΜΟΥ'), known.parish ? 'on' : '');
+  const parish = el('button', t('MY PARISH', 'Η ΕΝΟΡΙΑ ΜΟΥ'), known.parish ? 'wide on' : 'wide');
   parish.onclick = () => mark(c, { parish:!known.parish });
   const moves = known.feast?.startsWith('P');
-  const date = el('input'); date.value = moves ? '' : known.feast || ''; date.placeholder = t('feast DD/MM', 'γιορτή ΗΗ/ΜΜ'); date.style.width = '130px';
+  const date = el('input'); date.value = moves ? '' : known.feast || ''; date.placeholder = t('feast DD/MM', 'γιορτή ΗΗ/ΜΜ');
   const save = el('button', t('SAVE', 'ΟΚ'));
   save.onclick = () => {
     const m = date.value.trim().match(/^(\d{1,2})\/(\d{1,2})$/);
@@ -131,13 +131,13 @@ function marking(c) {
     mark(c, { feast:m ? `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}` : '' });
   };
   date.onkeydown = e => { if (e.key === 'Enter') save.click(); };
-  const row = el('div'); row.style.marginTop = '8px'; row.append(date, ' ', save);
+  const row = el('div', '', 'pair'); row.append(date, save);
   const list = el('select');
   list.append(new Option(t('or moves with Pascha…', 'ή κινητή γιορτή…'), ''), ...MOVING.map(([n, en, el]) => new Option(t(en, el), `P${n < 0 ? '' : '+'}${n}`)));
   list.value = moves ? known.feast : '';
   list.onchange = () => mark(c, { feast:list.value });
-  list.style.cssText = 'margin-top:8px;width:100%';
-  box.style.marginTop = '8px'; box.append(parish, row, list);
+  list.className = 'wide';
+  box.append(parish, row, list);
   if (moves) {
     // This year's date, or next year's once it has passed.
     const now = new Date(), ahead = y => `${y}-${feastOn(known.feast, y).split('/').reverse().join('-')}`;
@@ -148,12 +148,24 @@ function marking(c) {
   return box;
 }
 
+// The church whose less used choices are open.
+let moreFor = '';
 function select(c, lit) {
   $('picked').hidden = false;
-  const go = el('button', t('DIRECTIONS', 'ΟΔΗΓΙΕΣ')); go.onclick = () => directions(c);
-  const fix = el('button', t('EDIT ON OPENSTREETMAP', 'ΔΙΟΡΘΩΣΗ ΣΤΟ OPENSTREETMAP')); fix.onclick = () => improve(c);
-  fix.style.marginTop = '8px';
-  $('picked').replaceChildren(el('h2', c.monastery ? t('MONASTERY', 'ΜΟΝΑΣΤΗΡΙ') : t('CHURCH', 'ΝΑΟΣ')), el('div', titled(c)), el('div', localName(c), 'dim'), el('div', lit ? t('celebrating today', 'γιορτάζει σήμερα') : '', 'dim'), go, naming(c), marking(c), visited(c), fix);
+  const go = el('button', t('DIRECTIONS', 'ΟΔΗΓΙΕΣ'), 'wide'); go.onclick = () => directions(c);
+  const open = moreFor === markKey(c);
+  const more = el('button', t('MORE', 'ΠΕΡΙΣΣΟΤΕΡΑ') + (open ? ' ▴' : ' ▾'), 'wide quiet');
+  more.setAttribute('aria-expanded', open);
+  more.onclick = () => { moreFor = open ? '' : markKey(c); select(c, lit); };
+  const rest = [];
+  if (open) {
+    const fix = el('button', t('EDIT ON OPENSTREETMAP', 'ΔΙΟΡΘΩΣΗ ΣΤΟ OPENSTREETMAP'), 'wide'); fix.onclick = () => improve(c);
+    rest.push(marking(c), fix);
+  }
+  const lines = [el('h2', c.monastery ? t('MONASTERY', 'ΜΟΝΑΣΤΗΡΙ') : t('CHURCH', 'ΝΑΟΣ')), el('div', titled(c))];
+  if (localName(c)) lines.push(el('div', localName(c), 'dim'));
+  if (lit) lines.push(el('div', t('celebrating today', 'γιορτάζει σήμερα'), 'dim'));
+  $('picked').replaceChildren(...lines, naming(c), go, visited(c), more, ...rest);
 }
 function chooseHome() {
   choosing = true; clearTimeout(looking);

@@ -27,7 +27,7 @@ A desktop app for the day in the Orthodox church year, as kept in Greece, with a
 - Download every church in Greece once, for search and Near me without waiting.
 
 **The app**
-- English and Greek; Neon, Byzantine, Classical and Medieval themes; colours that follow the season.
+- English and Greek; Neon, Byzantine, Classical, Medieval and Vigil themes; colours that follow the season.
 - Today's feast and fast in the menu bar, and an option to start at login. Closing the window keeps the app there, so reminders and bells go on; Quit ends it.
 
 | Month | Daily prayers |

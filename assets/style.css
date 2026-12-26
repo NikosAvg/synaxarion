@@ -61,6 +61,10 @@
   #glow { position:fixed; inset:0; width:100%; height:100%; pointer-events:none }
   #legend { position:fixed; left:12px; bottom:12px; max-width:360px }
   #picked { position:fixed; left:12px; top:64px; max-width:320px; max-height:calc(100vh - 340px); overflow-y:auto; z-index:1 }
+  #picked { width:280px }
+  #picked .wide { display:block; width:100%; margin-top:6px }
+  #picked .pair { display:flex; gap:6px; margin-top:6px } #picked .pair input { flex:1; min-width:0 }
+  #picked .quiet { background:none; border-color:transparent; color:var(--dim) }
   #views { position:fixed; right:12px; top:12px; display:flex; flex-direction:column; gap:6px }
   #loading { position:fixed; top:58px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:10px; padding:6px 14px; color:var(--gold); pointer-events:none }
   #loading i { width:14px; height:14px; border-radius:50%; border:2px solid rgba(255,207,107,.25); border-top-color:var(--gold); animation:spin .8s linear infinite }
@@ -141,6 +145,16 @@
   body[data-theme=byzantine] h2 { font-size:14px; color:var(--gold); text-align:center }
   body[data-theme=byzantine] h2::before, body[data-theme=byzantine] h2::after { content:'✦'; font-size:10px; margin:0 8px; opacity:.8 }
   body[data-theme=byzantine] #feasts { font-size:23px }
+  /* Vigil: a church at night, lit only by oil lamps. */
+  body[data-theme=vigil] { --gold:#ffc46b; --pink:#c98a45; --cyan:#e6c99a; --ink:#eadcc2; --dim:#9a8261; --bg:#0a0705; --line:#3b2a18; --rule:#24190f; --button:#17100a; --panel:rgba(24,16,10,.93); --chosen:#3a2510;
+    --knot:#1f150c; --knot-line:#5c4224; --sea:#060505; --land:#1a120b; --shore:#4a3520; --coast:#8a6436; --lamp:#e6c99a; --abbey:#d99a5b; --mark:#e0673c }
+  body[data-theme=vigil][data-season=lent] { --bg:#08060a; --button:#140d16; --panel:rgba(22,14,24,.93); --chosen:#2e1c30 }
+  body[data-theme=vigil] { font:16px/1.55 "Times New Roman",Tinos,"Liberation Serif",serif;
+    background-image:radial-gradient(ellipse 70% 55% at 50% 0%, rgba(255,170,70,.13), transparent 70%) }
+  body[data-theme=vigil] .box { border-radius:8px; box-shadow:inset 0 1px 0 rgba(255,196,107,.10), 0 8px 30px rgba(0,0,0,.55) }
+  body[data-theme=vigil] button, body[data-theme=vigil] input, body[data-theme=vigil] select { border-radius:6px }
+  body[data-theme=vigil] h2 { font-size:13px; font-weight:normal; letter-spacing:4px; text-align:center }
+  body[data-theme=vigil] #feasts { font-size:23px; color:var(--gold); text-shadow:0 0 18px rgba(255,180,80,.55) }
   #theme { margin-left:14px }
   #themes { position:fixed; top:52px; z-index:4; display:flex; flex-direction:column; gap:6px; min-width:170px; padding:8px }
   #themes button { text-align:left }
