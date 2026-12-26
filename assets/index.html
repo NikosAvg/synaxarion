@@ -22,6 +22,20 @@
   #passage[hidden] { display:none }
   #passage .box { width:min(680px, 100%); max-height:100%; display:flex; flex-direction:column; background:var(--bg) }
   #passage-bar { display:flex; gap:8px; align-items:center }
+  #month { position:fixed; inset:0; z-index:9; background:#000a; display:flex; align-items:center; justify-content:center; padding:24px }
+  #month[hidden] { display:none }
+  #month .box { width:min(980px, 100%); max-height:100%; overflow-y:auto; background:var(--bg) }
+  #month-bar { display:flex; gap:8px; align-items:center }
+  #month-bar h2 { flex:1; margin:0; text-align:center }
+  #month-days { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px; margin-top:12px }
+  #month-days .head { text-align:center; color:var(--dim) }
+  #month-days button { display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:2px; min-height:84px; padding:4px 6px; text-align:left; overflow:hidden; border-left-width:4px; font-size:12px; line-height:1.3 }
+  #month-days button b { font-size:15px }
+  #month-days button.fasting { border-left-color:var(--pink) }
+  #month-days button.eased { border-left-color:var(--cyan) }
+  #month-days button.now { border-color:var(--gold); box-shadow:0 0 10px rgba(255,207,107,.5) }
+  #month-days .holy { color:var(--gold) }
+  #month-days .yours { color:var(--pink); font-weight:bold }
   #passage-bar h2 { flex:1; margin:0 }
   #passage-versions { display:flex; gap:8px; margin-top:10px }
   #passage-text { overflow-y:auto; margin:12px 0; font-size:18px; line-height:1.7 }
@@ -131,6 +145,10 @@
 </style>
 <nav><button id="tab-today" class="on" data-el="ΣΥΝΑΞΑΡΙ">SYNAXARION</button><button id="tab-map">LUMEN GRID</button><button id="tab-rope" data-el="ΚΟΜΠΟΣΚΟΙΝΙ">PRAYER ROPE</button></nav>
 
+<div id="month" hidden><div class="box" role="dialog" aria-modal="true">
+  <div id="month-bar"><button id="month-prev">◀</button><h2 id="month-title"></h2><button id="month-next">▶</button><button id="month-close">✕</button></div>
+  <div id="month-days"></div>
+</div></div>
 <div id="passage" hidden role="dialog" aria-modal="true" aria-labelledby="passage-title">
   <div class="box">
     <div id="passage-bar"><h2 id="passage-title"></h2><button id="passage-close">✕</button></div>
@@ -150,7 +168,7 @@
   <div>
     <section class="box">
       <div id="candle" role="button" aria-label="Ring the bells"></div>
-      <button id="prev">◀</button> <button id="now" data-el="ΣΗΜΕΡΑ">TODAY</button> <button id="next">▶</button>
+      <button id="prev">◀</button> <button id="now" data-el="ΣΗΜΕΡΑ">TODAY</button> <button id="next">▶</button> <button id="month-open" data-el="ΜΗΝΑΣ">MONTH</button>
       <div id="date"></div>
       <div id="feasts"></div>
       <div id="fast"></div>
@@ -419,6 +437,60 @@ async function load() {
   if (offset === 0) today = d;
   draw();
 }
+
+// A whole month at a glance: feasts, fasts and your own people's name days.
+const SHORT_FAST = { 'Fish allowed':['fish', 'ψάρι'], 'Oil and wine allowed':['oil and wine', 'λάδι και κρασί'], 'Fast':['fast', 'νηστεία'],
+  'Strict fast, no oil':['no oil', 'χωρίς λάδι'], 'Dairy, eggs and fish, no meat':['no meat', 'όχι κρέας'] };
+let month = null, monthAsked = 0;
+async function showMonth() {
+  const turn = ++monthAsked, asking = iso(month);
+  const list = await get('api/month?date=' + asking).catch(() => null);
+  if (!list || turn !== monthAsked || !month) return;
+  const title = month.toLocaleDateString(t('en-GB', 'el-GR'), { month:'long', year:'numeric' });
+  $('month-title').textContent = title;
+  // The week starts on Monday.
+  const heads = [1, 2, 3, 4, 5, 6, 0].map(w => el('div', WEEKDAYS[w].slice(0, 3), 'head'));
+  const gap = Array.from({ length:(list[0].weekday + 6) % 7 }, () => el('div'));
+  const now = iso(new Date());
+  $('month-days').replaceChildren(...heads, ...gap, ...list.map(d => {
+    const fish = d.fast === 'Fish allowed' || d.fast === 'Oil and wine allowed';
+    const cell = el('button', '', [d.fast === 'No fast' ? '' : fish ? 'eased' : 'fasting', d.date === now ? 'now' : ''].join(' ').trim());
+    const yours = [...new Set(d.names.flatMap(g => g.filter(mine)))];
+    cell.append(el('b', String(Number(d.date.slice(8)))));
+    for (const f of d.feasts) cell.append(el('span', feast(f), 'holy'));
+    if (yours.length) cell.append(el('span', yours.join(', '), 'yours'));
+    if (SHORT_FAST[d.fast]) cell.append(el('span', t(...SHORT_FAST[d.fast]), 'dim'));
+    cell.title = [...d.feasts.map(feast), d.why ? `${fast(d.fast)} · ${fast(d.why)}` : fast(d.fast), yours.join(', ')].filter(Boolean).join('\n');
+    cell.onclick = () => {
+      const today_ = new Date(); today_.setHours(12, 0, 0, 0);
+      offset = Math.round((new Date(d.date + 'T12:00') - today_) / 864e5);
+      closeMonth(); load();
+    };
+    return cell;
+  }));
+  $('month').hidden = false;
+}
+function closeMonth() { month = null; monthAsked++; $('month').hidden = true; }
+// Kept to the years the calendar answers for.
+function turnMonth(by) {
+  const to = new Date(month.getFullYear(), month.getMonth() + by, 1, 12);
+  if (to.getFullYear() < 1924 || to.getFullYear() > 2098) return;
+  month = to; showMonth();
+}
+$('month-open').onclick = () => {
+  const [y, m] = (shown?.date || iso(new Date())).split('-').map(Number);
+  month = new Date(y, m - 1, 1, 12); $('month-open').blur(); showMonth();
+};
+$('month-prev').onclick = () => turnMonth(-1);
+$('month-next').onclick = () => turnMonth(1);
+$('month-close').onclick = closeMonth;
+$('month').onclick = e => { if (e.target === $('month')) closeMonth(); };
+addEventListener('keydown', e => {
+  if ($('month').hidden) return;
+  if (e.key === 'Escape') closeMonth();
+  if (e.key === 'ArrowLeft') turnMonth(-1);
+  if (e.key === 'ArrowRight') turnMonth(1);
+});
 
 async function listPeople() {
   const rows = [];

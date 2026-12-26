@@ -7,6 +7,7 @@ Three tabs sit at the top. The button at the bottom right switches between Engli
 ![Today](images/today.png)
 
 - **◀ ▶** move a day back or forward, and **TODAY** returns.
+- **MONTH** shows the whole month: feasts in gold, your people's name days in colour, and the fast in words with a coloured edge. Press a day to open it. The arrow keys change month; Escape or ✕ closes.
 - The card shows the feast, the fast and why, and the tone of the week.
 - **Name days** shows one name for each group, with the number of other forms. Press it to see them. Your own people come first, in gold.
 - In **the week ahead**, rest the pointer on a line to read all of it.

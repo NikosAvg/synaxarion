@@ -310,6 +310,18 @@ fn iso(at: i64) -> String {
 }
 
 /// Everything the page shows about one day.
+pub fn month(at: i64) -> Value {
+    let (y, m, _) = civil(at);
+    let next = if m == 12 { day(y + 1, 1, 1) } else { day(y, m + 1, 1) };
+    (day(y, m, 1)..next)
+        .map(|d| {
+            let (fast, why) = fasting(d);
+            json!({"date": iso(d), "weekday": weekday(d), "fast": fast, "why": why,
+                "feasts": feasts(d).iter().map(|f| f.0).collect::<Vec<_>>(), "names": name_days(d)})
+        })
+        .collect()
+}
+
 pub fn about(at: i64) -> Value {
     let (level, why) = fasting(at);
     let next = (at + 1..at + 400).find(|d| !feasts(*d).is_empty());
@@ -351,6 +363,16 @@ mod tests {
             assert_eq!(weekday(pascha(y)), 0);
         }
         assert_eq!(civil(day(2026, 12, 25)), (2026, 12, 25));
+    }
+
+    #[test]
+    fn lists_a_whole_month() {
+        let feb = month(day(2028, 2, 14));
+        assert_eq!(feb.as_array().unwrap().len(), 29);
+        assert_eq!(feb[0]["date"], "2028-02-01");
+        let dec = month(day(2026, 12, 31));
+        assert_eq!(dec.as_array().unwrap().len(), 31);
+        assert_eq!(dec[24]["feasts"][0], "Χριστούγεννα");
     }
 
     #[test]

@@ -272,6 +272,10 @@ impl Engine {
                 Some(day) => json_answer(calendar::about(day)),
                 None => bad(),
             },
+            "/api/month" => match value(query, "date").and_then(date) {
+                Some(day) => json_answer(calendar::month(day)),
+                None => bad(),
+            },
             "/api/find" => match (value(query, "name"), value(query, "date").and_then(date)) {
                 (Some(name), Some(day)) => json_answer(
                     calendar::find(&decode(name), day)
