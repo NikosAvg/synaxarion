@@ -1,12 +1,13 @@
 [package]
 name = "synaxarion-desktop"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2021"
 license = "MIT"
 
 [dependencies]
 synaxarion = { path = ".." }
 tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-autostart = "2"
 tauri-plugin-notification = "2"
 
 [build-dependencies]

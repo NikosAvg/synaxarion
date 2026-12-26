@@ -10,11 +10,14 @@ A desktop app for the day in the Orthodox church year, as kept in Greece, with a
 
 - **Synaxarion:** the day's feasts, name days, fast and tone, the week ahead, and your own people's name days with reminders.
 - **Lumen Grid:** churches and monasteries on a living map, with search and "celebrating near me".
-- **Your parish:** mark it, and give any church its real feast day.
+- **Your parish:** mark it, and give any church its real feast day, fixed or moving with Pascha.
 - **All of Greece:** download every church once, for search and Near me without waiting.
 - **Prayer rope:** 33, 50 or 100 knots.
+- **Add to calendar:** your people's name days and your parish's feast, for any calendar app.
+- **Start at login:** open quietly in the menu bar when the computer starts.
 - **Menu bar:** today's feast and fast. Closing the window keeps the app there, so reminders and bells go on; Quit ends it.
 - **Byzantine time, bells and semantron, Pascha countdown, season colours.**
+- **Themes:** Neon, Byzantine, Classical and Medieval, picked from the Theme menu in the bottom right corner.
 
 The calendar, prayer rope and clock work offline. The map needs a connection. Lives of the saints are not included yet: there is no source for them in Greek that this project has permission to reuse.
 

@@ -2,15 +2,16 @@
 <meta charset="utf-8">
 <title>Synaxarion</title>
 <style>
-  :root { --gold:#ffcf6b; --pink:#ff3da8; --cyan:#6ee7f5; --dim:#7f8bb0; --bg:#06060f; --line:#2a3358; --button:#0d1022; --panel:rgba(10,12,28,.88); --chosen:#2a2140 }
+  :root { --gold:#ffcf6b; --pink:#ff3da8; --cyan:#6ee7f5; --dim:#7f8bb0; --bg:#06060f; --line:#2a3358; --button:#0d1022; --panel:rgba(10,12,28,.88); --chosen:#2a2140;
+    --ink:#e8e6f4; --rule:#1b2140; --knot:#161b36; --knot-line:#39436e; --sea:#06060f; --land:#101630; --shore:#2c5270; --coast:#4fa8d8; --lamp:#6ee7f5; --abbey:#b98cff; --mark:#ff3da8 }
   /* The church's seasons change the colours. */
   body[data-season=lent] { --pink:#b07cff; --cyan:#c9b4ff; --dim:#9384b8; --bg:#0b0616; --line:#3d2a5c; --button:#160c28; --panel:rgba(22,12,40,.9); --chosen:#31205a }
   body[data-season=pascha] { --pink:#ff5964; --cyan:#ffdca8; --dim:#c09a93; --bg:#14060a; --line:#66303a; --button:#230b11; --panel:rgba(35,11,17,.9); --chosen:#4a1c22 }
   body[data-season=christmas] { --pink:#ff6b6b; --cyan:#a8f0d4; --dim:#85a99c; --bg:#050e0c; --line:#24493d; --button:#0a1b17; --panel:rgba(9,25,21,.9); --chosen:#173b30 }
   * { box-sizing:border-box }
-  body { margin:0; background:var(--bg); color:#e8e6f4; font:14px/1.5 ui-monospace,Menlo,monospace; height:100vh; overflow:hidden }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 ui-monospace,Menlo,monospace; height:100vh; overflow:hidden }
   nav { position:fixed; top:12px; left:50%; transform:translateX(-50%); display:flex; gap:6px; z-index:3 }
-  button, input { font:inherit; color:var(--cyan); background:var(--button); border:1px solid var(--line); padding:4px 10px }
+  button, input, select { font:inherit; color:var(--cyan); background:var(--button); border:1px solid var(--line); padding:4px 10px }
   button { cursor:pointer } button.on { background:var(--chosen); border-color:var(--gold); color:var(--gold) }
   h2 { font-size:12px; letter-spacing:3px; color:var(--pink); margin:0 0 8px }
   .box { border:1px solid var(--line); background:var(--panel); padding:14px 16px }
@@ -22,7 +23,7 @@
   #feasts { font-size:20px; margin:6px 0 }
   .name { display:inline-block; margin:2px 6px 2px 0; padding:1px 8px; border:1px solid var(--line) }
   .name.mine { border-color:var(--gold); color:var(--gold); box-shadow:0 0 10px rgba(255,207,107,.5) }
-  .row { display:flex; gap:10px; justify-content:space-between; border-bottom:1px solid #1b2140; padding:4px 0 }
+  .row { display:flex; gap:10px; justify-content:space-between; border-bottom:1px solid var(--rule); padding:4px 0 }
   summary { cursor:pointer; color:var(--dim) }
   #candle { float:right; width:10px; height:46px; margin:26px 6px 0 14px; background:linear-gradient(#e9c77d,#8a6a34); position:relative; cursor:pointer }
   #candle::before { content:''; position:absolute; left:0; top:-22px; width:10px; height:18px; border-radius:50% 50% 45% 45%;
@@ -40,7 +41,7 @@
   #near .row { align-items:center; cursor:pointer } #near .row span:first-child { flex:1 } #near .lit { color:var(--gold) }
   #rope { height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding-top:40px; user-select:none }
   #knots { height:min(62vh,90vw); cursor:pointer }
-  #knots circle { fill:#161b36; stroke:#39436e; stroke-width:1.5 }
+  #knots circle { fill:var(--knot); stroke:var(--knot-line); stroke-width:1.5 }
   #knots circle.done { fill:var(--gold); stroke:#fff1c4; filter:drop-shadow(0 0 4px var(--gold)) }
   #knots circle.next { stroke:var(--pink); stroke-width:2.5 }
   #knots path { stroke:var(--gold); stroke-width:6; fill:none; stroke-linecap:round }
@@ -69,12 +70,57 @@
   #week .row span:nth-child(2) { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis }
   #ahead { margin-top:10px; padding-top:8px; border-top:1px solid var(--line) }
   [hidden] { display:none !important }
+
+  /* Classical: white marble, Aegean blue and old gold, with square-cut panels. */
+  body[data-theme=classical] { --gold:#7a5600; --pink:#1f5f99; --cyan:#173f66; --ink:#1c2733; --dim:#56657a; --bg:#e9e7e1; --line:#a9b4c2; --rule:#d5d9df; --button:#f6f5f1; --panel:rgba(252,251,248,.95); --chosen:#f1e6c4;
+    --knot:#dfe3e8; --knot-line:#8493a8; --sea:#8fb4cf; --land:#f2efe6; --shore:#6f7f93; --coast:#1f5f99; --lamp:#173f66; --abbey:#8a3b5c; --mark:#c22f2f }
+  body[data-theme=classical][data-season=lent] { --pink:#6a3f8f; --chosen:#e6daf0 }
+  body[data-theme=classical] { font:15px/1.5 "Times New Roman",Tinos,"Liberation Serif",serif;
+    background-image:linear-gradient(115deg, transparent 42%, rgba(120,135,160,.09) 43%, transparent 45%), linear-gradient(68deg, transparent 61%, rgba(120,135,160,.07) 62%, transparent 65%);
+    background-size:520px 380px, 410px 530px }
+  body[data-theme=classical] .box { border:1px solid var(--line); border-top:5px double var(--pink); box-shadow:0 2px 14px rgba(40,55,80,.14) }
+  body[data-theme=classical] h2 { font-size:14px; text-align:center; letter-spacing:5px; border-bottom:1px solid var(--line); padding-bottom:6px }
+
+  /* Medieval: a manuscript page, brown ink with headings in red. */
+  body[data-theme=medieval] { --gold:#97201a; --pink:#97201a; --cyan:#3a2410; --ink:#2b1a0b; --dim:#6d5433; --bg:#d8c295; --line:#8a6a3c; --rule:#c4a873; --button:#ecdcb4; --panel:rgba(243,230,196,.96); --chosen:#e0c48a;
+    --knot:#c9ad76; --knot-line:#5c4020; --sea:#9fb0a4; --land:#e9d6a8; --shore:#5c4020; --coast:#33506b; --lamp:#3a2410; --abbey:#1f4a8a; --mark:#1f4a8a }
+  body[data-theme=medieval][data-season=lent] { --pink:#5b2a6e; --gold:#5b2a6e }
+  body[data-theme=medieval] { font:16px/1.5 "Times New Roman",Tinos,"Liberation Serif",serif;
+    background-image:radial-gradient(ellipse at center, transparent 55%, rgba(90,55,20,.28)), radial-gradient(circle at 30% 40%, rgba(120,80,30,.08), transparent 30%), radial-gradient(circle at 75% 70%, rgba(120,80,30,.10), transparent 25%) }
+  body[data-theme=medieval] .box { border:2px solid var(--line); outline:1px solid var(--pink); outline-offset:-7px; border-radius:2px; box-shadow:0 3px 16px rgba(60,35,10,.3) }
+  body[data-theme=medieval] h2 { font-size:17px; font-style:italic; letter-spacing:1px; text-align:center }
+  body[data-theme=medieval] h2::before, body[data-theme=medieval] h2::after { content:'❦'; font-style:normal; margin:0 8px }
+  body[data-theme=medieval] #feasts { font-size:23px }
+  body[data-theme=medieval] #feasts::first-letter { font-size:44px; color:var(--pink) }
+
+  /* Ink on a light page does not glow. */
+  body[data-theme=classical] *, body[data-theme=medieval] * { text-shadow:none }
+  body[data-theme=classical] .name.mine, body[data-theme=medieval] .name.mine { box-shadow:none; background:var(--chosen) }
+  body[data-theme=classical] #knots circle.done, body[data-theme=medieval] #knots circle.done { stroke:var(--ink); filter:none }
+  body[data-theme=classical] #dial, body[data-theme=medieval] #dial { filter:none }
+
+  /* Byzantine: porphyry, gold leaf and parchment, with arched panels. */
+  body[data-theme=byzantine] { --gold:#f2c14e; --pink:#e8a33d; --cyan:#f3dfb2; --ink:#f6ead0; --dim:#c3a27c; --bg:#1d070b; --line:#8a6a24; --rule:#4a2a1c; --button:#33101a; --panel:rgba(52,14,24,.92); --chosen:#5c2416;
+    --knot:#3a1420; --knot-line:#8a6a24; --sea:#0d1b3a; --land:#4a2a1e; --shore:#b8913a; --coast:#f2c14e; --lamp:#f6ead0; --abbey:#e8865a; --mark:#ff6a4d }
+  body[data-theme=byzantine][data-season=lent] { --bg:#150a20; --button:#261236; --panel:rgba(38,18,54,.92); --chosen:#43205a }
+  body[data-theme=byzantine] { font:16px/1.5 "Times New Roman",Tinos,"Liberation Serif",serif;
+    background-image:radial-gradient(circle at 50% 50%, rgba(242,193,78,.09) 1.5px, transparent 2px), radial-gradient(circle at 50% 50%, rgba(242,193,78,.05) 1px, transparent 1.5px);
+    background-size:22px 22px, 11px 11px }
+  body[data-theme=byzantine] .box { border:3px double var(--line); border-radius:4px; box-shadow:0 6px 24px rgba(0,0,0,.45) }
+  body[data-theme=byzantine] #grid .box { border-radius:26px 26px 4px 4px; padding-top:18px }
+  body[data-theme=byzantine] button, body[data-theme=byzantine] input { border-radius:3px }
+  body[data-theme=byzantine] h2 { font-size:14px; color:var(--gold); text-align:center }
+  body[data-theme=byzantine] h2::before, body[data-theme=byzantine] h2::after { content:'✦'; font-size:10px; margin:0 8px; opacity:.8 }
+  body[data-theme=byzantine] #feasts { font-size:23px }
+  #theme { position:fixed; right:64px; bottom:12px; z-index:3 }
+  #themes { position:fixed; right:64px; bottom:52px; z-index:4; display:flex; flex-direction:column; gap:6px; min-width:170px; padding:8px }
+  #themes button { text-align:left }
   @media (max-width:1040px) { #grid { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) } #grid > div:last-child { grid-column:1 / -1 } }
   @media (max-width:700px) { #grid { grid-template-columns:minmax(0,1fr) } }
 </style>
 <nav><button id="tab-today" class="on" data-el="ΣΥΝΑΞΑΡΙ">SYNAXARION</button><button id="tab-map">LUMEN GRID</button><button id="tab-rope" data-el="ΚΟΜΠΟΣΚΟΙΝΙ">PRAYER ROPE</button></nav>
 
-<button id="lang"></button>
+<button id="lang"></button><button id="theme" aria-haspopup="true" aria-expanded="false"></button><div id="themes" class="box" hidden></div>
 <main id="rope" hidden>
   <svg id="knots" viewBox="-200 -200 400 440" role="button" aria-label="Next knot"></svg>
   <div id="prayer" data-el="Κύριε Ἰησοῦ Χριστέ, ἐλέησόν με">Lord Jesus Christ, have mercy on me</div>
@@ -109,6 +155,9 @@
       <div id="found"></div><div id="people"></div>
       <button id="remind" style="margin-top:8px"></button>
       <div id="remind-note" class="dim" hidden></div>
+      <button id="login" style="margin-top:8px" hidden></button>
+      <button id="export" style="margin-top:8px" data-el="ΣΤΟ ΗΜΕΡΟΛΟΓΙΟ">ADD TO CALENDAR</button>
+      <div id="export-note" class="dim" hidden></div>
     </section>
     <section class="box"><h2 data-el="ΚΑΜΠΑΝΕΣ">BELLS</h2>
       <button id="ring" data-el="ΚΑΜΠΑΝΕΣ">BELLS</button> <button id="wood" data-el="ΣΗΜΑΝΤΡΟ">SEMANTRON</button>
@@ -228,10 +277,39 @@ function tellMenuBar(d) {
   get('api/tray?' + Object.entries(lines).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')).catch(() => {});
 }
 
+// Your people's name days and your parish's feast, as a calendar file.
+$('export').onclick = async () => {
+  const say = text => { $('export-note').textContent = text; $('export-note').hidden = false; };
+  const parish = Object.values(marks).find(m => m.parish && m.feast);
+  if (!people.length && !parish) { say(t('Add a name to My people first.', 'Προσθέστε πρώτα ένα όνομα.')); return; }
+  const query = [`date=${iso(new Date())}`, `lang=${greek ? 'el' : 'en'}`, ...people.map(p => `name=${encodeURIComponent(p)}`)];
+  if (parish) query.push(`church=${encodeURIComponent(parish.name || '')}`, `feast=${encodeURIComponent(parish.feast)}`);
+  if (desktop) {
+    const done = await get('api/export?' + query.join('&')).then(() => true, () => false);
+    say(done ? t('Saved to Downloads and opened in your calendar app.', 'Αποθηκεύτηκε στις Λήψεις και άνοιξε στο ημερολόγιο.') : t('Could not save the file.', 'Δεν ήταν δυνατή η αποθήκευση.'));
+  } else {
+    const link = el('a'); link.href = 'api/calendar?' + query.join('&'); link.download = 'Synaxarion.ics'; link.click();
+    say(t('Calendar file downloaded.', 'Το αρχείο κατέβηκε.'));
+  }
+};
+
+// Desktop only: open in the menu bar when the computer starts.
+async function atLogin(change) {
+  if (!desktop) return;
+  const state = await get('api/autostart' + (change === undefined ? '' : `?set=${change ? 1 : 0}`)).catch(() => null);
+  if (!state || state.on === undefined) return;
+  $('login').hidden = false;
+  $('login').textContent = state.on ? t('START AT LOGIN: ON', 'ΕΚΚΙΝΗΣΗ ΜΕ ΤΟΝ ΥΠΟΛΟΓΙΣΤΗ: ΝΑΙ') : t('START AT LOGIN: OFF', 'ΕΚΚΙΝΗΣΗ ΜΕ ΤΟΝ ΥΠΟΛΟΓΙΣΤΗ: ΟΧΙ');
+  $('login').classList.toggle('on', state.on);
+  $('login').onclick = () => atLogin(!state.on);
+}
+
 function draw() {
   const d = shown;
   if (offset === 0) tellMenuBar(d);
   document.body.dataset.season = d.season;
+  readColours();
+  if (!$('lumen').hidden) paint();
   drawEaster();
   $('date').textContent = `${WEEKDAYS[d.weekday]}, ${long(d.date)}`;
   $('feasts').textContent = d.feasts.map(feast).join(' · ');
@@ -323,22 +401,22 @@ function paint() {
   if ($('lumen').hidden) return;
   const r = devicePixelRatio || 1;
   canvas.width = innerWidth*r; canvas.height = innerHeight*r; g.setTransform(r, 0, 0, r, 0, 0);
-  g.fillStyle = getComputedStyle(document.body).backgroundColor; g.fillRect(0, 0, innerWidth, innerHeight);
+  g.fillStyle = ink.sea; g.fillRect(0, 0, innerWidth, innerHeight);
   g.lineWidth = 1;
   // Up close the real coastline replaces the rough bundled map.
   const real = view.zoom >= 4 && coast.length > 0;
   for (const shape of real ? [] : land) {
     g.beginPath(); shape.p.forEach(([lon, lat], i) => { const [x, y] = project(lon, lat); i ? g.lineTo(x, y) : g.moveTo(x, y); });
-    g.closePath(); g.fillStyle = '#101630'; g.fill(); g.strokeStyle = '#2c5270'; g.stroke();
+    g.closePath(); g.fillStyle = ink.land; g.fill(); g.strokeStyle = ink.shore; g.stroke();
   }
   if (real && shore.length) {
     // All rings as one shape, so that lagoons stay water.
     g.beginPath();
     for (const ring of shore) { ring.forEach(([lon, lat], i) => { const [x, y] = project(lon, lat); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); }
-    g.fillStyle = '#101630'; g.fill();
+    g.fillStyle = ink.land; g.fill();
   }
   if (real) {
-    g.strokeStyle = '#4fa8d8'; g.lineWidth = 1.5;
+    g.strokeStyle = ink.coast; g.lineWidth = 1.5;
     for (const line of coast) {
       g.beginPath(); line.forEach(([lon, lat], i) => { const [x, y] = project(lon, lat); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
     }
@@ -348,12 +426,12 @@ function paint() {
   for (const { c, lit } of marked) {
     const [x, y] = project(c.lon, c.lat);
     if (x < -20 || y < -20 || x > innerWidth + 20 || y > innerHeight + 20) continue;
-    g.shadowColor = '#ffcf6b'; g.shadowBlur = lit ? 18 : 0;
+    g.shadowColor = ink.gold; g.shadowBlur = lit ? 18 : 0;
     // Smaller in the wide view, where they crowd together.
     const size = Math.max(3.5, Math.min(8, 3 + view.zoom*.35)) * (lit ? 1.35 : 1);
-    (c.monastery ? monastery : church)(x, y, size, lit ? '#ffcf6b' : c.monastery ? '#b98cff' : '#6ee7f5');
+    (c.monastery ? monastery : church)(x, y, size, lit ? ink.gold : c.monastery ? ink.abbey : ink.lamp);
     if (marks[markKey(c)]?.parish) {
-      g.shadowBlur = 0; g.strokeStyle = '#ff3da8'; g.lineWidth = 2;
+      g.shadowBlur = 0; g.strokeStyle = ink.mark; g.lineWidth = 2;
       g.beginPath(); g.arc(x, y, size*2.1, 0, 7); g.stroke();
     }
     hits.push({ x, y, c, lit });
@@ -361,7 +439,7 @@ function paint() {
   g.shadowBlur = 0;
   if (home) {
     const [x, y] = project(home[1], home[0]);
-    g.strokeStyle = '#ff3da8'; g.lineWidth = 2;
+    g.strokeStyle = ink.mark; g.lineWidth = 2;
     g.beginPath(); g.arc(x, y, 9, 0, 7); g.stroke();
     g.beginPath(); g.arc(x, y, 2, 0, 7); g.stroke();
   }
@@ -454,9 +532,20 @@ let marks = {};
 try { marks = JSON.parse(localStorage.getItem('marks')) || {}; } catch (e) {}
 const markKey = c => `${c.lat.toFixed(5)},${c.lon.toFixed(5)}`;
 const dayMonth = date => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
+// Feasts that move with Pascha, kept as "P+39": days after it.
+const MOVING = [[-8, 'Lazarus Saturday', 'Σάββατο του Λαζάρου'], [-7, 'Palm Sunday', 'Κυριακή των Βαΐων'], [5, 'Life-giving Spring', 'Ζωοδόχου Πηγής'],
+  [7, 'Thomas Sunday', 'Κυριακή του Θωμά'], [14, 'Myrrh-bearers', 'Των Μυροφόρων'], [21, 'the Paralytic', 'Του Παραλύτου'], [28, 'the Samaritan woman', 'Της Σαμαρείτιδος'],
+  [35, 'the Blind man', 'Του Τυφλού'], [39, 'Ascension', 'Της Αναλήψεως'], [49, 'Pentecost', 'Της Πεντηκοστής'], [50, 'Holy Spirit', 'Του Αγίου Πνεύματος'], [56, 'All Saints', 'Των Αγίων Πάντων']];
+// "DD/MM" of a feast in a given year.
+function feastOn(feast, year) {
+  if (!feast.startsWith('P')) return feast;
+  const d = (19*(year % 19) + 15) % 30, e = (2*(year % 4) + 4*(year % 7) - d + 34) % 7;
+  const date = new Date(year, Math.floor((d + e + 114)/31) - 1, (d + e + 114) % 31 + 1 + 13 + Number(feast.slice(1)));
+  return dayMonth(iso(date));
+}
 function isLit(c) {
-  const feastDay = marks[markKey(c)]?.feast;
-  if (feastDay) return today != null && feastDay === dayMonth(today.date);
+  const feast = marks[markKey(c)]?.feast;
+  if (feast) return today != null && feastOn(feast, +today.date.slice(0, 4)) === dayMonth(today.date);
   return (today?.stems || []).some(s => plain(c.name).includes(s));
 }
 function mark(c, change) {
@@ -470,7 +559,8 @@ function marking(c) {
   const box = el('div'), known = marks[markKey(c)] || {};
   const parish = el('button', t('MY PARISH', 'Η ΕΝΟΡΙΑ ΜΟΥ'), known.parish ? 'on' : '');
   parish.onclick = () => mark(c, { parish:!known.parish });
-  const date = el('input'); date.value = known.feast || ''; date.placeholder = t('feast DD/MM', 'γιορτή ΗΗ/ΜΜ'); date.style.width = '130px';
+  const moves = known.feast?.startsWith('P');
+  const date = el('input'); date.value = moves ? '' : known.feast || ''; date.placeholder = t('feast DD/MM', 'γιορτή ΗΗ/ΜΜ'); date.style.width = '130px';
   const save = el('button', t('SAVE', 'ΟΚ'));
   save.onclick = () => {
     const m = date.value.trim().match(/^(\d{1,2})\/(\d{1,2})$/);
@@ -479,7 +569,19 @@ function marking(c) {
   };
   date.onkeydown = e => { if (e.key === 'Enter') save.click(); };
   const row = el('div'); row.style.marginTop = '8px'; row.append(date, ' ', save);
-  box.style.marginTop = '8px'; box.append(parish, row);
+  const list = el('select');
+  list.append(new Option(t('or moves with Pascha…', 'ή κινητή γιορτή…'), ''), ...MOVING.map(([n, en, el]) => new Option(t(en, el), `P${n < 0 ? '' : '+'}${n}`)));
+  list.value = moves ? known.feast : '';
+  list.onchange = () => mark(c, { feast:list.value });
+  list.style.cssText = 'margin-top:8px;width:100%';
+  box.style.marginTop = '8px'; box.append(parish, row, list);
+  if (moves) {
+    // This year's date, or next year's once it has passed.
+    const now = new Date(), ahead = y => `${y}-${feastOn(known.feast, y).split('/').reverse().join('-')}`;
+    const next = ahead(now.getFullYear()) >= iso(now) ? ahead(now.getFullYear()) : ahead(now.getFullYear() + 1);
+    const when = `${next.slice(8)}/${next.slice(5, 7)}/${next.slice(0, 4)}`;
+    box.append(el('div', t(`Next: ${when}`, `Επόμενη: ${when}`), 'dim'));
+  }
   return box;
 }
 
@@ -577,7 +679,7 @@ function live(now) {
   const r = devicePixelRatio || 1;
   if (glow.width !== innerWidth*r || glow.height !== innerHeight*r) { glow.width = innerWidth*r; glow.height = innerHeight*r; }
   halo.setTransform(r, 0, 0, r, 0, 0); halo.clearRect(0, 0, innerWidth, innerHeight);
-  halo.globalCompositeOperation = 'lighter';
+  halo.globalCompositeOperation = ink.blend;
   const t = still.matches ? 0 : now/1000, base = Math.max(14, Math.min(34, 12 + view.zoom*1.2));
   let pulses = 0;
   // A crowded view keeps its lamps to a limit; lit churches come last in `hits`.
@@ -590,7 +692,7 @@ function live(now) {
     if (!lit || still.matches || pulses++ >= 120) continue;
     for (const offset of [0, .5]) {
       const p = (t/3.2 + offset + seed%1) % 1;
-      halo.globalAlpha = (1 - p)*.7; halo.strokeStyle = '#ffcf6b'; halo.lineWidth = 1.5;
+      halo.globalAlpha = (1 - p)*.7; halo.strokeStyle = ink.gold; halo.lineWidth = 1.5;
       halo.beginPath(); halo.arc(x, y, 8 + p*38, 0, 7); halo.stroke();
     }
   }
@@ -671,13 +773,57 @@ $('tab-today').onclick = () => tab(false);
 $('tab-map').onclick = () => tab(true);
 addEventListener('resize', paint);
 // The same drawings, for the legend.
-for (const [id, draw, color] of [['k-monastery', monastery, '#b98cff'], ['k-church', church, '#6ee7f5']]) {
-  const c = $(id), x = c.getContext('2d');
-  c.style.cssText = `width:${c.width/2}px;height:${c.height/2}px;vertical-align:middle`;
-  icon(x, () => draw(c.width/2, c.height*.55, 14, color));
+function legend() {
+  for (const [id, draw, color] of [['k-monastery', monastery, ink.abbey], ['k-church', church, ink.lamp]]) {
+    const c = $(id), x = c.getContext('2d');
+    c.style.cssText = `width:${c.width/2}px;height:${c.height/2}px;vertical-align:middle`;
+    x.clearRect(0, 0, c.width, c.height);
+    icon(x, () => draw(c.width/2, c.height*.55, 14, color));
+  }
 }
+
+// The look of the whole app. Seasons still shade it.
+const THEMES = { neon:['NEON', 'ΝΕΟΝ'], byzantine:['BYZANTINE', 'ΒΥΖΑΝΤΙΝΟ'], classical:['CLASSICAL', 'ΚΛΑΣΙΚΟ'], medieval:['MEDIEVAL', 'ΜΕΣΑΙΩΝΙΚΟ'] };
+let theme = 'neon', ink = {};
+try { theme = localStorage.getItem('theme'); } catch (e) {}
+if (!THEMES[theme]) theme = 'neon';
+function readColours() {
+  const css = getComputedStyle(document.body), of = name => css.getPropertyValue(name).trim();
+  ink = { sea:of('--sea'), land:of('--land'), shore:of('--shore'), coast:of('--coast'), gold:of('--gold'), lamp:of('--lamp'), abbey:of('--abbey'), mark:of('--mark'),
+    // Lamps add light on a dark map, and are painted on a light one.
+    blend:theme === 'classical' || theme === 'medieval' ? 'source-over' : 'lighter' };
+  // The neon sea follows the season, as the rest of the page does.
+  if (theme === 'neon') ink.sea = of('--bg');
+}
+function dress() {
+  document.body.dataset.theme = theme;
+  $('theme').textContent = t('THEME', 'ΘΕΜΑ') + ' ▴';
+  readColours(); legend();
+  if (!$('lumen').hidden) paint();
+}
+// The list of themes, opened from the corner.
+function themeMenu(open) {
+  if (open) {
+    $('themes').replaceChildren(...Object.keys(THEMES).map(name => {
+      const b = el('button', (name === theme ? '✓ ' : '\u2003') + t(...THEMES[name]), name === theme ? 'on' : '');
+      b.onclick = () => {
+        theme = name;
+        try { localStorage.setItem('theme', theme); } catch (e) {}
+        themeMenu(false); dress();
+      };
+      return b;
+    }));
+  }
+  $('themes').hidden = !open;
+  $('theme').setAttribute('aria-expanded', open);
+}
+$('theme').onclick = () => themeMenu($('themes').hidden);
+addEventListener('pointerdown', e => { if (!e.target.closest('#theme, #themes')) themeMenu(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape') themeMenu(false); });
+dress();
 get('land.json').then(d => { land = d; paint(); });
 load().then(listPeople);
+atLogin();
 
 // The countdown ends at midnight, when Pascha begins. In Holy Week the days are
 // listed one by one.
@@ -840,8 +986,8 @@ async function remind(now = new Date()) {
   // Your parish's feast, if you have given its date.
   for (const [key, m] of Object.entries(marks)) {
     if (!m.parish || !m.feast) continue;
-    if (m.feast === dayMonth(day)) await once('parish ' + key, day, t('Your parish celebrates today', 'Η ενορία σας γιορτάζει σήμερα'), m.name || '');
-    else if (hour >= 18 && m.feast === dayMonth(iso(next))) await once('parish eve ' + key, day, t('Your parish celebrates tomorrow', 'Η ενορία σας γιορτάζει αύριο'), m.name || '');
+    if (feastOn(m.feast, +day.slice(0, 4)) === dayMonth(day)) await once('parish ' + key, day, t('Your parish celebrates today', 'Η ενορία σας γιορτάζει σήμερα'), m.name || '');
+    else if (hour >= 18 && feastOn(m.feast, next.getFullYear()) === dayMonth(iso(next))) await once('parish eve ' + key, day, t('Your parish celebrates tomorrow', 'Η ενορία σας γιορτάζει αύριο'), m.name || '');
   }
   if (hour < 18) return;
   const [a, b] = await Promise.all([get('api/day?date=' + day), get('api/day?date=' + iso(next))]);

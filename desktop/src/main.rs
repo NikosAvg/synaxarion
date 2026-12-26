@@ -5,6 +5,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use synaxarion::{Answer, Engine};
+use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::TrayIconBuilder;
@@ -20,17 +21,11 @@ fn directions(query: &str) -> bool {
     if !(lat.abs() <= 90.0 && lon.abs() <= 180.0) {
         return false;
     }
-    let (program, url): (&str, String) = if cfg!(target_os = "macos") {
-        ("open", format!("https://maps.apple.com/?daddr={lat},{lon}"))
+    open(std::ffi::OsStr::new(&if cfg!(target_os = "macos") {
+        format!("https://maps.apple.com/?daddr={lat},{lon}")
     } else {
-        let url = format!("https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=17/{lat}/{lon}");
-        (if cfg!(windows) { "rundll32" } else { "xdg-open" }, url)
-    };
-    let mut command = std::process::Command::new(program);
-    if cfg!(windows) {
-        command.arg("url.dll,FileProtocolHandler");
-    }
-    command.arg(url).spawn().map(|mut child| std::thread::spawn(move || child.wait())).is_ok()
+        format!("https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=17/{lat}/{lon}")
+    }))
 }
 
 /// Shows a notification asked for by the page: "title=…&body=…".
@@ -94,16 +89,58 @@ fn cross() -> Image<'static> {
     Image::new_owned(pixels, SIZE, SIZE)
 }
 
+/// Whether the app starts when you log in, after changing it if asked to.
+fn autostart(app: &tauri::AppHandle, query: &str) -> Answer {
+    let launcher = app.autolaunch();
+    let changed = match query {
+        "set=1" => launcher.enable(),
+        "set=0" => launcher.disable(),
+        _ => Ok(()),
+    };
+    match (changed, launcher.is_enabled()) {
+        (Ok(()), Ok(on)) => Answer { status: 200, kind: "application/json", body: format!("{{\"on\":{on}}}").into_bytes() },
+        _ => Answer { status: 500, kind: "application/json", body: b"{}".to_vec() },
+    }
+}
+
+/// Opens a file or web page with whatever the computer uses for it.
+fn open(what: &std::ffi::OsStr) -> bool {
+    let mut command = std::process::Command::new(if cfg!(target_os = "macos") { "open" } else if cfg!(windows) { "rundll32" } else { "xdg-open" });
+    if cfg!(windows) {
+        command.arg("url.dll,FileProtocolHandler");
+    }
+    command.arg(what).spawn().map(|mut child| std::thread::spawn(move || child.wait())).is_ok()
+}
+
+/// Saves the calendar file to Downloads and hands it to the calendar app.
+fn export(app: &tauri::AppHandle, engine: &Engine, query: &str) -> Answer {
+    let file = engine.handle(&format!("/api/calendar?{query}"));
+    let saved = app.path().download_dir().ok().map(|folder| folder.join("Synaxarion.ics"));
+    match saved {
+        Some(path) if file.status == 200 && std::fs::write(&path, &file.body).is_ok() && open(path.as_os_str()) => {
+            Answer { status: 200, kind: "application/json", body: b"{}".to_vec() }
+        }
+        _ => Answer { status: 500, kind: "application/json", body: b"{}".to_vec() },
+    }
+}
+
 fn main() {
     let demo = std::env::args().any(|a| a == "--demo");
+    // Started at login: stay in the menu bar until asked for.
+    let hidden = std::env::args().any(|a| a == "--hidden");
     let engine: std::sync::Arc<std::sync::OnceLock<Engine>> = Default::default();
     let served = engine.clone();
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec!["--hidden"])))
         .register_uri_scheme_protocol("synax", move |context, request| {
             let answer = if request.uri().path() == "/api/directions" {
                 let opened = directions(request.uri().query().unwrap_or(""));
                 Answer { status: if opened { 200 } else { 400 }, kind: "application/json", body: b"{}".to_vec() }
+            } else if request.uri().path() == "/api/autostart" {
+                autostart(context.app_handle(), request.uri().query().unwrap_or(""))
+            } else if request.uri().path() == "/api/export" {
+                export(context.app_handle(), served.wait(), request.uri().query().unwrap_or(""))
             } else if request.uri().path() == "/api/tray" {
                 let app = context.app_handle().clone();
                 let words = words(request.uri().query().unwrap_or(""));
@@ -136,6 +173,7 @@ fn main() {
                 .min_inner_size(820.0, 600.0)
                 // Timers must run on time while the window is hidden.
                 .background_throttling(BackgroundThrottlingPolicy::Disabled)
+                .visible(!hidden)
                 .build()?;
             TrayIconBuilder::with_id("main")
                 .icon_templated(cross())

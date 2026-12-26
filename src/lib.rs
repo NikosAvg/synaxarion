@@ -2,6 +2,7 @@
 
 pub mod calendar;
 pub mod churches;
+pub mod ics;
 pub mod land;
 
 use serde_json::{json, Value};
@@ -276,6 +277,16 @@ impl Engine {
                         .collect(),
                 ),
                 _ => bad(),
+            },
+            "/api/calendar" => match value(query, "date").and_then(date) {
+                Some(day) => {
+                    let names: Vec<String> = query.split('&').filter_map(|p| p.strip_prefix("name=")).map(decode).take(100).collect();
+                    let church = decode(value(query, "church").unwrap_or(""));
+                    let parish = value(query, "feast").and_then(|f| ics::Feast::read(&decode(f))).map(|f| (church.as_str(), f));
+                    let file = ics::file(day, &names, parish, value(query, "lang") == Some("el"));
+                    (200, "text/calendar; charset=utf-8", file.into_bytes())
+                }
+                None => bad(),
             },
             "/api/search" => json_answer(self.search(&decode(value(query, "q").unwrap_or("")))),
             "/api/greece" => json_answer(self.download(value(query, "download") == Some("1"))),

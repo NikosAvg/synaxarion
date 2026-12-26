@@ -37,7 +37,7 @@ Type a name in Greek, such as `Μαρία`, and press **+**. The list shows when
 - A **gold** icon with pulses has a name that matches today's feast or saints. This is a guess from the name, so check before you set out.
 - **Find a church** (top left) searches the areas you have already opened. A short stem such as `σπυριδ` finds more forms.
 - **All of Greece:** **Download all of Greece** (bottom left) saves every church on your computer, so search and Near me cover the whole country. It can take a few minutes. Press **Update Greece** now and then.
-- **Your parish and feast days:** press a church, then **My parish** to ring it in pink. Type its feast as `DD/MM` and save to replace the guess from its name. For your parish, reminders then tell you about its feast. Feasts that move with Pascha cannot be set this way.
+- **Your parish and feast days:** press a church, then **My parish** to ring it in pink. Type its feast as `DD/MM` and save to replace the guess from its name. For your parish, reminders then tell you about its feast. For a feast that moves with Pascha, such as Ascension or the Life-giving Spring, pick it from the list under the date instead.
 - **Near me:** the first time, press on the map where you live. It lists churches within 25 km that are celebrating today, or the closest ones if none are.
 
 ## Prayer rope
@@ -53,6 +53,18 @@ Press **space** or the rope for the next knot and **Backspace** to go back one. 
 ## Menu bar
 
 The small cross in the menu bar shows today's feast and fast. Closing the window hides it there, so reminders and bells keep working. **Open** or the Dock icon brings it back, and **Quit** (or ⌘Q) ends the app.
+
+## Themes
+
+The **Theme** button at the bottom right opens the list of looks: **Neon**, **Byzantine**, **Classical** (white marble and blue) and **Medieval** (a manuscript page). The app remembers your choice. In Lent they take on purple.
+
+## Add to your calendar
+
+Press **Add to calendar** under **My people**. It saves `Synaxarion.ics` to Downloads and opens it, with the next three years of your people's name days, and your parish's feast if you gave its date. Put them in a new calendar of their own, so you can remove them all at once. To see them on your phone too, choose a calendar that syncs with it. After adding someone, export again.
+
+## Start at login
+
+Press **Start at login** under **My people**. The next time you log in, Synaxarion opens in the menu bar without showing its window. Move the app to Applications first, because the computer remembers where it was when you turned this on. Press the button again to turn it off.
 
 ## Your data
 
