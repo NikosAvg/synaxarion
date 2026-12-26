@@ -41,7 +41,7 @@ function isLit(c) {
 }
 function mark(c, change) {
   const key = markKey(c), now = { name:c.name, en:c.en, local:c.local, lat:c.lat, lon:c.lon, monastery:!!c.monastery, ...marks[key], ...change };
-  if (now.parish || now.feast || now.visited || now.mine) marks[key] = now; else delete marks[key];
+  if (now.parish || now.feast || now.visited || now.mine || now.wish) marks[key] = now; else delete marks[key];
   try { localStorage.setItem('marks', JSON.stringify(marks)); } catch (e) {}
   paint(); select(c, isLit(c)); near(); visits();
 }
@@ -63,28 +63,36 @@ function learn(list) {
   try { localStorage.setItem('marks', JSON.stringify(marks)); } catch (e) {}
   visits();
 }
-// Where you have been, the latest visit first.
+// Where you want to go, nearest home first, and where you have been, latest first.
 function visits() {
   if ($('visits').hidden) return;
-  const all = Object.values(marks).filter(m => m.visited).sort((a, b) => b.visited.localeCompare(a.visited));
-  const monasteries = all.filter(m => m.monastery).length;
-  const note = all.length ? t(`Churches: ${all.length - monasteries} · Monasteries: ${monasteries}`, `Ναοί: ${all.length - monasteries} · Μοναστήρια: ${monasteries}`)
+  const far = m => home ? km(home, [m.lat, m.lon]) : 0;
+  const row = (m, note) => {
+    const line = el('div', '', 'row'), who = el('span', titled(m));
+    if (localName(m)) who.append(el('div', localName(m), 'dim'));
+    line.append(who, el('span', note, 'dim'));
+    line.onclick = () => { Object.assign(view, { lat:m.lat, lon:m.lon, zoom:Math.max(view.zoom, 30) }); select(m, isLit(m)); moved(); };
+    return line;
+  };
+  const wished = Object.values(marks).filter(m => m.wish).sort((a, b) => far(a) - far(b));
+  const been = Object.values(marks).filter(m => m.visited).sort((a, b) => b.visited.localeCompare(a.visited));
+  const monasteries = been.filter(m => m.monastery).length;
+  const note = been.length ? t(`Churches: ${been.length - monasteries} · Monasteries: ${monasteries}`, `Ναοί: ${been.length - monasteries} · Μοναστήρια: ${monasteries}`)
     : t('None yet. Press a church on the map, then "I have been here".', 'Κανένα ακόμη. Πατήστε έναν ναό στον χάρτη και μετά «Προσκύνησα εδώ».');
-  $('visits').replaceChildren(el('h2', t('VISITED', 'ΠΡΟΣΚΥΝΗΜΑΤΑ')), el('div', note, 'dim'), ...all.map(c => {
-    const row = el('div', '', 'row');
-    const who = el('span', titled(c));
-    if (localName(c)) who.append(el('div', localName(c), 'dim'));
-    row.append(who, el('span', c.visited.split('-').reverse().join('/'), 'dim'));
-    row.onclick = () => { Object.assign(view, { lat:c.lat, lon:c.lon, zoom:Math.max(view.zoom, 30) }); select(c, isLit(c)); moved(); };
-    return row;
-  }));
+  const ahead = wished.length ? [el('h2', t('WANT TO VISIT', 'ΘΕΛΩ ΝΑ ΠΑΩ')), ...wished.map(m => row(m, home ? `${far(m) < 10 ? far(m).toFixed(1) : Math.round(far(m))} ${t('km', 'χλμ')}` : ''))] : [];
+  $('visits').replaceChildren(...ahead, el('h2', t('VISITED', 'ΠΡΟΣΚΥΝΗΜΑΤΑ')), el('div', note, 'dim'),
+    ...been.map(m => row(m, m.visited.split('-').reverse().join('/'))));
 }
 // The button and date for one church.
 function visited(c) {
   const box = el('div'), when = marks[markKey(c)]?.visited;
   const been = el('button', t('I HAVE BEEN HERE', 'ΠΡΟΣΚΥΝΗΣΑ ΕΔΩ'), when ? 'on' : '');
-  been.onclick = () => mark(c, { visited:when ? '' : iso(new Date()) });
-  box.style.marginTop = '8px'; box.append(been);
+  // Having been there, it is no longer one to go to.
+  been.onclick = () => mark(c, when ? { visited:'' } : { visited:iso(new Date()), wish:false });
+  const wished = marks[markKey(c)]?.wish;
+  const wish = el('button', t('I WANT TO VISIT', 'ΘΕΛΩ ΝΑ ΠΑΩ'), wished ? 'on' : '');
+  wish.onclick = () => mark(c, { wish:!wished });
+  box.style.marginTop = '8px'; box.append(wish, ' ', been);
   if (when) {
     const date = el('input'); date.type = 'date'; date.value = when; date.max = iso(new Date());
     date.onchange = () => { if (date.value) mark(c, { visited:date.value }); };

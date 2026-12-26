@@ -80,7 +80,9 @@ With **Reminders** on, you are told once in the week before the suggested Saturd
 
 ## Churches visited
 
-Press a church on the map, then **I have been here**. It gets a gold tick, with today's date, which you can change. **Visited** on the right lists them, latest first; press one to go there. The list is kept only on this computer.
+Press a church on the map, then **I have been here**. It gets a gold tick, with today's date, which you can change. **Visited** on the right lists them, latest first; press one to go there.
+
+For one you hope to see, press **I want to visit**. It gets a small flag and is listed under **Visited** too, nearest home first if you have set one. Marking it as been there takes it off that list. The list is kept only on this computer.
 
 ## Prayer rope
 

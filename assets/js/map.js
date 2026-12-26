@@ -139,7 +139,7 @@ function paint() {
   const near = churches.filter(c => { const [x, y] = project(c.lon, c.lat); return x > -60 && y > -60 && x < innerWidth + 60 && y < innerHeight + 60; })
     .map(c => ({ c, lit: isLit(c) }));
   // Today's churches and your own are always drawn one by one, on top.
-  const own = ({ c, lit }) => lit || marks[markKey(c)]?.parish || marks[markKey(c)]?.visited;
+  const own = ({ c, lit }) => lit || marks[markKey(c)]?.parish || marks[markKey(c)]?.visited || marks[markKey(c)]?.wish;
   const single = near.filter(own).sort((a, b) => a.lit - b.lit);
   const crowd = gather(near.filter(n => !own(n)));
   for (const group of crowd) if (group.many > 1) bubble(group);
@@ -157,6 +157,12 @@ function paint() {
       // A tick beside the roof.
       g.shadowBlur = 0; g.strokeStyle = ink.gold; g.lineWidth = 2.5;
       g.beginPath(); g.moveTo(x + size*.8, y - size*.9); g.lineTo(x + size*1.3, y - size*.4); g.lineTo(x + size*2.2, y - size*1.6); g.stroke();
+    }
+    if (marks[markKey(c)]?.wish) {
+      // A small flag beside the roof.
+      g.shadowBlur = 0; g.strokeStyle = g.fillStyle = ink.mark; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(x - size*1.5, y); g.lineTo(x - size*1.5, y - size*1.9); g.stroke();
+      g.beginPath(); g.moveTo(x - size*1.5, y - size*1.9); g.lineTo(x - size*2.6, y - size*1.5); g.lineTo(x - size*1.5, y - size*1.1); g.fill();
     }
     hits.push({ x, y, c, lit });
   }
