@@ -64,8 +64,10 @@ With **Reminders** on, you are told once in the week before the suggested Saturd
 *The picture uses sample churches.*
 
 - Country names show in the language of the app; where two would overlap, only one is shown.
-- Drag to move and scroll to zoom. **ATHOS**, **METEORA** and **CORFU** jump there.
+- Drag to move. Zoom by scrolling, pinching, double-clicking (with Shift to go back) or **+** and **−**. **ATHOS**, **METEORA** and **CORFU** jump there.
+- Churches too close to tell apart show as a circle with their number. Press it to zoom in there. Today's churches and your own are always shown one by one.
 - The wide view shows monasteries. Zoom in to see churches and the real coastline. The first load of an area can take a minute.
+- Zoom in close and names appear under the icons. Where two would overlap, only one is shown.
 - Press an icon for its name and **Directions**.
 - A church abroad is named in the app's language when OpenStreetMap has that name, with the local name under it. Where there is no Greek name, the English one is used; where there is neither, the local one. After updating the app, press **Update Greece** once if you had downloaded it.
 - A **gold** icon with pulses has a name that matches today's feast or saints. This is a guess from the name, so check before you set out.

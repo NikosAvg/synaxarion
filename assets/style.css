@@ -65,7 +65,8 @@
   #loading { position:fixed; top:58px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:10px; padding:6px 14px; color:var(--gold); pointer-events:none }
   #loading i { width:14px; height:14px; border-radius:50%; border:2px solid rgba(255,207,107,.25); border-top-color:var(--gold); animation:spin .8s linear infinite }
   @keyframes spin { to { transform:rotate(360deg) } }
-  #near, #visits { position:fixed; right:12px; top:240px; width:320px; max-height:calc(100vh - 300px); overflow-y:auto }
+  #zoom { display:flex; gap:6px } #zoom button { flex:1; font-size:18px; line-height:1 }
+  #near, #visits { position:fixed; right:12px; top:280px; width:320px; max-height:calc(100vh - 340px); overflow-y:auto }
   #visits .row { align-items:center; cursor:pointer } #visits .row span:first-child { flex:1 }
   #near .row { align-items:center; cursor:pointer } #near .row span:first-child { flex:1 } #near .lit { color:var(--gold) }
   #rope { height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding-top:40px; user-select:none }

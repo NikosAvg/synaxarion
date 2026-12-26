@@ -184,14 +184,27 @@ canvas.onpointerup = e => {
     picked = hits.filter(h => Math.hypot(h.x - e.clientX, h.y - e.clientY) < 12).pop();
     $('picked').hidden = !picked;
     if (picked) select(picked.c, picked.lit);
+    else {
+      // A numbered circle opens up: go there and closer.
+      const group = groups.find(o => Math.hypot(o.x - e.clientX, o.y - e.clientY) <= o.r + 2);
+      if (group) { Object.assign(view, { lat:group.lat, lon:group.lon, zoom:Math.min(CLOSEST, view.zoom*3) }); moved(); }
+    }
   } else moved();
   drag = null;
 };
-canvas.onwheel = e => {
-  e.preventDefault();
-  const [lat, lon] = inverse(e.clientX, e.clientY);
-  view.zoom = Math.max(.5, Math.min(60, view.zoom * Math.exp(-e.deltaY*.0015)));
-  const [lat2, lon2] = inverse(e.clientX, e.clientY);
+// Changes the zoom, keeping what is under (x, y) where it is.
+function zoomAt(x, y, zoom) {
+  const [lat, lon] = inverse(x, y);
+  view.zoom = Math.max(.5, Math.min(CLOSEST, zoom));
+  const [lat2, lon2] = inverse(x, y);
   view.lat += lat - lat2; view.lon += lon - lon2; moved();
-};
+}
+// A pinch arrives as a wheel with Ctrl in some browsers, and as a gesture in the Mac app.
+canvas.onwheel = e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, view.zoom * Math.exp(-e.deltaY*(e.ctrlKey ? .012 : .0015))); };
+let pinched = 1;
+canvas.addEventListener('gesturestart', e => { e.preventDefault(); pinched = view.zoom; });
+canvas.addEventListener('gesturechange', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, pinched * e.scale); });
+canvas.ondblclick = e => { if (!choosing) zoomAt(e.clientX, e.clientY, view.zoom * (e.shiftKey ? .5 : 2)); };
+$('closer').onclick = () => zoomAt(innerWidth/2, innerHeight/2, view.zoom * 2);
+$('farther').onclick = () => zoomAt(innerWidth/2, innerHeight/2, view.zoom / 2);
 for (const b of document.querySelectorAll('[data-v]')) b.onclick = () => { const [lat, lon, zoom] = b.dataset.v.split(',').map(Number); Object.assign(view, { lat, lon, zoom }); moved(); };

@@ -5,7 +5,8 @@ let g = canvas.getContext('2d');
 // Draws an icon somewhere other than the map.
 const icon = (context, draw) => { const map = g; g = context; draw(); g = map; };
 const view = { lat:38.4, lon:23.9, zoom:1 };
-let countries = [], land = [], churches = [], coast = [], shore = [], hits = [], picked = null, timer = null;
+let countries = [], land = [], churches = [], coast = [], shore = [], hits = [], groups = [], picked = null, timer = null;
+const CLOSEST = 800; // about a metre to a pixel
 const scale = () => Math.min(innerWidth/13, innerHeight/8.5) * view.zoom;
 const project = (lon, lat) => [innerWidth/2 + (lon - view.lon)*scale()*.78, innerHeight/2 - (lat - view.lat)*scale()];
 const inverse = (x, y) => [view.lat - (y - innerHeight/2)/scale(), view.lon + (x - innerWidth/2)/(scale()*.78)];
@@ -23,6 +24,57 @@ function monastery(x, y, s, color) {
   for (const [dx, dy] of [[-1.3,-.1],[-.9,-.1],[-.9,.2],[-.55,.2],[-.55,-.1],[-.2,-.1],[-.2,.2],[.2,.2],[.2,-.1],[.55,-.1],[.55,.2],[.9,.2],[.9,-.1],[1.3,-.1],[1.3,1]]) g.lineTo(x + s*dx, y + s*dy);
   g.fill();
   g.fillStyle = '#06060f'; g.beginPath(); g.rect(x - s*.25, y + s*.6, s*.5, s*.42); g.arc(x, y + s*.6, s*.25, Math.PI, 0); g.fill();
+}
+
+// Churches that would cover each other become one circle with their number.
+// Close in there is room, and two on the same spot must still be reachable.
+const APART = 40;
+function gather(list) {
+  if (view.zoom >= 200) return list.map(({ c }) => ({ c, many: 1 }));
+  const cells = new Map(), found = [];
+  for (const { c } of list) {
+    const [x, y] = project(c.lon, c.lat), i = Math.floor(x/APART), j = Math.floor(y/APART);
+    let home = null;
+    for (let a = i - 1; a <= i + 1 && !home; a++) for (let b = j - 1; b <= j + 1 && !home; b++)
+      home = cells.get(`${a},${b}`)?.find(o => Math.hypot(o.x - x, o.y - y) < APART);
+    if (home) { home.many++; home.lat += c.lat; home.lon += c.lon; home.monastery &&= !!c.monastery; continue; }
+    const group = { c, x, y, many: 1, lat: c.lat, lon: c.lon, monastery: !!c.monastery };
+    const key = `${i},${j}`;
+    cells.has(key) ? cells.get(key).push(group) : cells.set(key, [group]);
+    found.push(group);
+  }
+  return found;
+}
+function bubble(group) {
+  const [x, y] = project(group.lon/group.many, group.lat/group.many);
+  const r = Math.min(17, 8 + Math.log2(group.many)*1.6);
+  g.fillStyle = ink.sea; g.strokeStyle = group.monastery ? ink.abbey : ink.lamp; g.lineWidth = 1.5;
+  g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke();
+  g.fillStyle = g.strokeStyle; g.font = '600 11px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(group.many, x, y + .5);
+  groups.push({ x, y, r, lat: group.lat/group.many, lon: group.lon/group.many });
+}
+
+// Close in, each church is named under its icon. Today's and your own come
+// first, then monasteries; a name that would cover an icon or another is left out.
+const NAMED = 60;
+function captions() {
+  if (view.zoom < NAMED) return;
+  g.font = '12px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 3; g.lineJoin = 'round'; g.strokeStyle = ink.land;
+  const taken = hits.map(h => ({ x: h.x, y: h.y, half: 11, high: 11 }));
+  for (const bubble of groups) taken.push({ x: bubble.x, y: bubble.y, half: bubble.r, high: bubble.r });
+  const rank = ({ c, lit }) => lit ? 0 : marks[markKey(c)] ? 1 : c.monastery ? 2 : 3;
+  for (const hit of [...hits].sort((a, b) => rank(a) - rank(b))) {
+    let name = churchName(hit.c);
+    if (!name) continue;
+    if (name.length > 36) name = name.slice(0, 35).trim() + '…';
+    const x = hit.x, y = hit.y + 22, half = g.measureText(name).width/2 + 4;
+    if (taken.some(o => Math.abs(o.x - x) < o.half + half && Math.abs(o.y - y) < o.high + 8)) continue;
+    taken.push({ x, y, half, high: 8 });
+    g.fillStyle = hit.lit ? ink.gold : ink.text;
+    g.strokeText(name, x, y); g.fillText(name, x, y);
+  }
 }
 
 // Country names, the more important first; one that would run into another is left out.
@@ -69,11 +121,16 @@ function paint() {
     }
   }
   names();
-  hits = [];
-  const marked = churches.map(c => ({ c, lit: isLit(c) })).sort((a, b) => a.lit - b.lit);
-  for (const { c, lit } of marked) {
+  hits = []; groups = [];
+  const near = churches.filter(c => { const [x, y] = project(c.lon, c.lat); return x > -60 && y > -60 && x < innerWidth + 60 && y < innerHeight + 60; })
+    .map(c => ({ c, lit: isLit(c) }));
+  // Today's churches and your own are always drawn one by one, on top.
+  const own = ({ c, lit }) => lit || marks[markKey(c)]?.parish || marks[markKey(c)]?.visited;
+  const single = near.filter(own).sort((a, b) => a.lit - b.lit);
+  const crowd = gather(near.filter(n => !own(n)));
+  for (const group of crowd) if (group.many > 1) bubble(group);
+  for (const { c, lit } of [...crowd.filter(o => o.many === 1).map(o => ({ c: o.c, lit: false })), ...single]) {
     const [x, y] = project(c.lon, c.lat);
-    if (x < -20 || y < -20 || x > innerWidth + 20 || y > innerHeight + 20) continue;
     g.shadowColor = ink.gold; g.shadowBlur = lit ? 18 : 0;
     // Smaller in the wide view, where they crowd together.
     const size = Math.max(3.5, Math.min(8, 3 + view.zoom*.35)) * (lit ? 1.35 : 1);
@@ -90,6 +147,7 @@ function paint() {
     hits.push({ x, y, c, lit });
   }
   g.shadowBlur = 0;
+  captions();
   if (home) {
     const [x, y] = project(home[1], home[0]);
     g.strokeStyle = ink.mark; g.lineWidth = 2;
