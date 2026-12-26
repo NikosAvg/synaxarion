@@ -37,6 +37,7 @@ const SCRIPTS: &[(&str, &str)] = &[
     script!("time"),
     script!("bells"),
     script!("reminders"),
+    script!("backup"),
     script!("start"),
 ];
 const LAND: &str = include_str!("../assets/land.json");

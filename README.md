@@ -8,7 +8,7 @@ A desktop app for the day in the Orthodox church year, as kept in Greece, with a
 
 ## What it does
 
-- **Synaxarion:** the day's feasts, name days, fast and tone, the week ahead, a month view, memorial dates, short daily prayers in Greek, and your own people's name days with reminders.
+- **Synaxarion:** the day's feasts, name days, fast and tone, the week ahead, a month view, memorial dates, short daily prayers in Greek, and your own people's name days with reminders. Everything you enter can be saved to a backup file and restored.
 - **Lumen Grid:** churches and monasteries on a living map with country names and, for churches abroad, Greek or English names where the map has them, with search and "celebrating near me".
 - **Your parish:** mark it, and give any church its real feast day, fixed or moving with Pascha.
 - **Churches visited:** tick the churches and monasteries you have been to, with the date.

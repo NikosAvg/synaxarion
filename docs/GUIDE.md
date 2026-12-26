@@ -36,6 +36,10 @@ Under **Memorials**, type a name and the date of repose and press **+**. Press t
 
 With **Reminders** on, you are told once in the week before the suggested Saturday. Customs differ, so your priest has the last word. Names and dates are stored only on your computer.
 
+## Backup
+
+Under **Backup**, **Save a backup** puts your names, memorials, marked churches, home, prayer rope, bell hours and settings in one file in Downloads. **Restore** asks for such a file, shows what is in it and, after **Replace**, puts it in place of what is saved now. The file holds personal names and places in plain text, so keep it somewhere private.
+
 ## Clock and bells
 
 - **Byzantine time** counts the hours since sunset, as on Mount Athos. It uses your home if you set one, and Mount Athos otherwise. Hills can bring your real sunset earlier.

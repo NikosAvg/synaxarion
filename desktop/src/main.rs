@@ -4,6 +4,7 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use std::io::Write;
 use synaxarion::{Answer, Engine};
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 use tauri::image::Image;
@@ -124,6 +125,26 @@ fn export(app: &tauri::AppHandle, engine: &Engine, query: &str) -> Answer {
     }
 }
 
+/// Saves the backup to Downloads under today's date, never over an older file.
+fn backup(app: &tauri::AppHandle, query: &str) -> Answer {
+    let get = |name: &str| query.split('&').find_map(|p| p.strip_prefix(name)?.strip_prefix('=')).map(synaxarion::decode);
+    let answer = |status, body: String| Answer { status, kind: "application/json", body: body.into_bytes() };
+    let day = get("day").filter(|d| d.len() == 10 && d.chars().all(|c| c.is_ascii_digit() || c == '-'));
+    let (Some(day), Some(data), Ok(folder)) = (day, get("data"), app.path().download_dir()) else { return answer(400, "{}".into()) };
+    for n in 1..100 {
+        let name = if n == 1 { format!("Synaxarion-backup-{day}.json") } else { format!("Synaxarion-backup-{day}-{n}.json") };
+        match std::fs::File::options().write(true).create_new(true).open(folder.join(&name)) {
+            Ok(mut file) => match file.write_all(data.as_bytes()) {
+                Ok(()) => return answer(200, format!("{{\"name\":\"{name}\"}}")),
+                Err(_) => break,
+            },
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(_) => break,
+        }
+    }
+    answer(500, "{}".into())
+}
+
 fn main() {
     let demo = std::env::args().any(|a| a == "--demo");
     // Started at login: stay in the menu bar until asked for.
@@ -139,6 +160,8 @@ fn main() {
                 Answer { status: if opened { 200 } else { 400 }, kind: "application/json", body: b"{}".to_vec() }
             } else if request.uri().path() == "/api/autostart" {
                 autostart(context.app_handle(), request.uri().query().unwrap_or(""))
+            } else if request.uri().path() == "/api/backup" {
+                backup(context.app_handle(), request.uri().query().unwrap_or(""))
             } else if request.uri().path() == "/api/export" {
                 export(context.app_handle(), served.wait(), request.uri().query().unwrap_or(""))
             } else if request.uri().path() == "/api/tray" {

@@ -73,6 +73,12 @@
       <div class="dim" style="margin:10px 0 4px" data-el="Να χτυπούν στις:">Ring at:</div><div id="hours"></div>
       <div class="dim" style="margin-top:6px" data-el="Όσο η εφαρμογή είναι ανοιχτή. Μετά το άνοιγμα, κάντε ένα κλικ οπουδήποτε για να ενεργοποιηθεί ο ήχος.">While the app is open. After opening it, click anywhere once so it can make sound.</div>
     </section>
+    <section class="box"><h2 data-el="ΑΝΤΙΓΡΑΦΟ ΑΣΦΑΛΕΙΑΣ">BACKUP</h2>
+      <button id="backup" data-el="ΑΠΟΘΗΚΕΥΣΗ">SAVE A BACKUP</button> <button id="restore" data-el="ΕΠΑΝΑΦΟΡΑ">RESTORE</button>
+      <input id="restore-file" type="file" accept=".json,application/json" hidden>
+      <div id="backup-note" class="dim" style="margin-top:8px" hidden></div>
+      <div class="dim" style="margin-top:6px" data-el="Ονόματα, μνημόσυνα, ναοί που σημειώσατε, κομποσκοίνι και ρυθμίσεις, σε ένα αρχείο.">Your names, memorials, marked churches, prayer rope and settings, in one file.</div>
+    </section>
     <section class="box dim"><span data-el="Η νηστεία ακολουθεί τη γενική ελληνική πράξη και διαφέρει κατά περίπτωση. Τον τελευταίο λόγο έχει η ενορία σας ή ο πνευματικός σας.">Fasting follows general Greek practice and varies. Your parish or spiritual father has the last word.</span><br><br><span data-el="Γιορτές ονομάτων: alexstyl/Greek-namedays (public domain). Οι κινητές και τοπικές γιορτές μπορεί να διαφέρουν.">Name days: alexstyl/Greek-namedays (public domain). Moving and local feasts may differ.</span></section>
   </div>
 </div></main>
@@ -103,4 +109,5 @@
 <script src="/js/time.js"></script>
 <script src="/js/bells.js"></script>
 <script src="/js/reminders.js"></script>
+<script src="/js/backup.js"></script>
 <script src="/js/start.js"></script>
