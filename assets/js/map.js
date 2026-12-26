@@ -93,6 +93,20 @@ function names() {
   g.globalAlpha = 1; g.letterSpacing = '0px';
 }
 
+// A line of a round length, to judge distances by.
+function ruler() {
+  // Pixels to a metre, across the middle of the view.
+  const px = scale()*.78 / (111200*Math.cos(view.lat*Math.PI/180));
+  const step = 10 ** Math.floor(Math.log10(130/px));
+  const metres = [5, 2, 1].map(n => n*step).find(v => v*px <= 130);
+  const wide = metres*px, x = (innerWidth - wide)/2, y = innerHeight - 22;
+  const label = metres < 1000 ? `${metres} ${t('m', 'μ')}` : `${metres/1000} ${t('km', 'χλμ')}`;
+  const line = () => { g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x, y); g.lineTo(x + wide, y); g.lineTo(x + wide, y - 5); g.stroke(); };
+  g.font = '12px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.lineJoin = 'round';
+  g.strokeStyle = ink.land; g.lineWidth = 4; line(); g.strokeText(label, x + wide/2, y - 4);
+  g.strokeStyle = g.fillStyle = ink.text; g.lineWidth = 1.5; line(); g.fillText(label, x + wide/2, y - 4);
+}
+
 // Greek capitals are written without accents.
 const capitals = text => text.normalize('NFD').replace(/\u0301/g, '').normalize('NFC').toUpperCase();
 
@@ -154,6 +168,7 @@ function paint() {
     g.beginPath(); g.arc(x, y, 9, 0, 7); g.stroke();
     g.beginPath(); g.arc(x, y, 2, 0, 7); g.stroke();
   }
+  ruler();
 }
 
 let mapTurn = 0;

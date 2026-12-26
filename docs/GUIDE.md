@@ -67,6 +67,7 @@ With **Reminders** on, you are told once in the week before the suggested Saturd
 - Drag to move. Zoom by scrolling, pinching, double-clicking (with Shift to go back) or **+** and **−**. **ATHOS**, **METEORA** and **CORFU** jump there.
 - Churches too close to tell apart show as a circle with their number. Press it to zoom in there. Today's churches and your own are always shown one by one.
 - The wide view shows monasteries. Zoom in to see churches and the real coastline. The first load of an area can take a minute.
+- The line at the bottom shows a distance on the map.
 - Zoom in close and names appear under the icons. Where two would overlap, only one is shown.
 - Press an icon for its name and **Directions**. Many small chapels have no name in OpenStreetMap. A church mapped twice, as a building and as a point inside it, is shown once; after updating the app, press **Update Greece** once.
 - **Name a chapel:** press a church with no name, type one and press **SAVE**. It shows on the map, is found by search and can glow on its feast day. Only you see it, and it goes into your backup. To remove it, clear the box and save.
