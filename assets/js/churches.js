@@ -10,6 +10,11 @@ const directions = c => {
   if (desktop) get('api/directions?at=' + at);
   else window.open(`https://www.openstreetmap.org/?mlat=${c.lat}&mlon=${c.lon}#map=17/${c.lat}/${c.lon}`, '_blank', 'noopener');
 };
+// The OpenStreetMap editor at a church, to add a name or set something right.
+const improve = c => {
+  if (desktop) get(`api/directions?at=${c.lat.toFixed(6)},${c.lon.toFixed(6)}&edit`);
+  else window.open(`https://www.openstreetmap.org/edit?editor=id#map=19/${c.lat}/${c.lon}`, '_blank', 'noopener');
+};
 // What you have told the app about a church: that it is your parish, or its
 // real feast day, which then replaces the guess from its name.
 // A church's name: the one you gave it, or else the map's, in the language of
@@ -146,7 +151,9 @@ function marking(c) {
 function select(c, lit) {
   $('picked').hidden = false;
   const go = el('button', t('DIRECTIONS', 'ΟΔΗΓΙΕΣ')); go.onclick = () => directions(c);
-  $('picked').replaceChildren(el('h2', c.monastery ? t('MONASTERY', 'ΜΟΝΑΣΤΗΡΙ') : t('CHURCH', 'ΝΑΟΣ')), el('div', titled(c)), el('div', localName(c), 'dim'), el('div', lit ? t('celebrating today', 'γιορτάζει σήμερα') : '', 'dim'), go, naming(c), marking(c), visited(c));
+  const fix = el('button', t('EDIT ON OPENSTREETMAP', 'ΔΙΟΡΘΩΣΗ ΣΤΟ OPENSTREETMAP')); fix.onclick = () => improve(c);
+  fix.style.marginTop = '8px';
+  $('picked').replaceChildren(el('h2', c.monastery ? t('MONASTERY', 'ΜΟΝΑΣΤΗΡΙ') : t('CHURCH', 'ΝΑΟΣ')), el('div', titled(c)), el('div', localName(c), 'dim'), el('div', lit ? t('celebrating today', 'γιορτάζει σήμερα') : '', 'dim'), go, naming(c), marking(c), visited(c), fix);
 }
 function chooseHome() {
   choosing = true; clearTimeout(looking);

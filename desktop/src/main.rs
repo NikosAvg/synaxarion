@@ -14,19 +14,27 @@ use tauri::utils::config::BackgroundThrottlingPolicy;
 use tauri::{http, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_notification::NotificationExt;
 
-/// Opens a map at "lat,lon" in the browser. Only two checked numbers from the
-/// page reach the address.
+/// Opens a map at "lat,lon" in the browser, or with "&edit" the OpenStreetMap
+/// editor there. Only two checked numbers from the page reach the address.
 fn directions(query: &str) -> bool {
-    let Some((lat, lon)) = query.strip_prefix("at=").and_then(|q| q.split_once(',')) else { return false };
-    let (Ok(lat), Ok(lon)) = (lat.parse::<f64>(), lon.parse::<f64>()) else { return false };
+    map_address(query).is_some_and(|address| open(std::ffi::OsStr::new(&address)))
+}
+
+fn map_address(query: &str) -> Option<String> {
+    let at = query.strip_prefix("at=")?;
+    let (at, edit) = at.strip_suffix("&edit").map_or((at, false), |at| (at, true));
+    let (lat, lon) = at.split_once(',')?;
+    let (lat, lon) = (lat.parse::<f64>().ok()?, lon.parse::<f64>().ok()?);
     if !(lat.abs() <= 90.0 && lon.abs() <= 180.0) {
-        return false;
+        return None;
     }
-    open(std::ffi::OsStr::new(&if cfg!(target_os = "macos") {
+    Some(if edit {
+        format!("https://www.openstreetmap.org/edit?editor=id#map=19/{lat}/{lon}")
+    } else if cfg!(target_os = "macos") {
         format!("https://maps.apple.com/?daddr={lat},{lon}")
     } else {
         format!("https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=17/{lat}/{lon}")
-    }))
+    })
 }
 
 /// Shows a notification asked for by the page: "title=…&body=…".
@@ -225,4 +233,18 @@ fn main() {
                 show(_app);
             }
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn opens_only_map_addresses_made_of_two_numbers() {
+        assert!(map_address("at=39.6,19.9&edit").unwrap().ends_with("edit?editor=id#map=19/39.6/19.9"));
+        assert!(map_address("at=39.6,19.9").unwrap().contains("39.6"));
+        for bad in ["at=39.6,x", "at=200,19.9&edit", "at=39.6,19.9&other", "39.6,19.9"] {
+            assert!(map_address(bad).is_none(), "{bad}");
+        }
+    }
 }

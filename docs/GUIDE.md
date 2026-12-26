@@ -78,6 +78,8 @@ With **Reminders** on, you are told once in the week before the suggested Saturd
 - **Your parish and feast days:** press a church, then **My parish** to ring it in pink. Type its feast as `DD/MM` and save to replace the guess from its name. For your parish, reminders then tell you about its feast. For a feast that moves with Pascha, such as Ascension or the Life-giving Spring, pick it from the list under the date instead.
 - **Near me:** the first time, press on the map where you live. It lists churches within 25 km that are celebrating today, or the closest ones if none are.
 
+- **Edit on OpenStreetMap** opens the map's editor in your browser at that church, so a missing or wrong name can be fixed for everyone. You need a free OpenStreetMap account, and what you save there is public. Press **Update Greece** later to see it in the app.
+
 ## Churches visited
 
 Press a church on the map, then **I have been here**. It gets a gold tick, with today's date, which you can change. **Visited** on the right lists them, latest first; press one to go there.
