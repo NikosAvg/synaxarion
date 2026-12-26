@@ -15,6 +15,8 @@ use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const PAGE: &str = include_str!("../assets/index.html");
+const STYLE: &str = include_str!("../assets/style.css");
+const SCRIPT: &str = include_str!("../assets/app.js");
 const LAND: &str = include_str!("../assets/land.json");
 const COUNTRIES: &str = include_str!("../assets/countries.json");
 const PRAYERS: &str = include_str!("../assets/prayers.json");
@@ -268,6 +270,8 @@ impl Engine {
         let bad = || (400, "text/plain", b"bad request".to_vec());
         let (status, kind, body) = match path {
             "/" => (200, "text/html; charset=utf-8", PAGE.as_bytes().to_vec()),
+            "/style.css" => (200, "text/css; charset=utf-8", STYLE.as_bytes().to_vec()),
+            "/app.js" => (200, "text/javascript; charset=utf-8", SCRIPT.as_bytes().to_vec()),
             "/land.json" => (200, "application/json", LAND.as_bytes().to_vec()),
             "/countries.json" => (200, "application/json", COUNTRIES.as_bytes().to_vec()),
             "/prayers.json" => (200, "application/json", PRAYERS.as_bytes().to_vec()),
@@ -333,6 +337,8 @@ mod tests {
         assert_eq!(found[0]["date"], "2027-12-06");
         assert_eq!(engine.handle("/api/day?date=junk").status, 400);
         assert_eq!(engine.handle("/api/day?date=3000-01-01").status, 400);
+        assert_eq!(engine.handle("/style.css").status, 200);
+        assert_eq!(engine.handle("/app.js").status, 200);
         assert_eq!(engine.handle("/nothing").status, 404);
         assert!(get("/api/churches?area=34,19,42,30")["list"].is_array());
     }

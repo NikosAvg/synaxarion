@@ -1,0 +1,148 @@
+  :root { --gold:#ffcf6b; --pink:#ff3da8; --cyan:#6ee7f5; --dim:#7f8bb0; --bg:#06060f; --line:#2a3358; --button:#0d1022; --panel:rgba(10,12,28,.88); --chosen:#2a2140;
+    --ink:#e8e6f4; --rule:#1b2140; --knot:#161b36; --knot-line:#39436e; --sea:#06060f; --land:#101630; --shore:#2c5270; --coast:#4fa8d8; --lamp:#6ee7f5; --abbey:#b98cff; --mark:#ff3da8 }
+  /* The church's seasons change the colours. */
+  body[data-season=lent] { --pink:#b07cff; --cyan:#c9b4ff; --dim:#9384b8; --bg:#0b0616; --line:#3d2a5c; --button:#160c28; --panel:rgba(22,12,40,.9); --chosen:#31205a }
+  body[data-season=pascha] { --pink:#ff5964; --cyan:#ffdca8; --dim:#c09a93; --bg:#14060a; --line:#66303a; --button:#230b11; --panel:rgba(35,11,17,.9); --chosen:#4a1c22 }
+  body[data-season=christmas] { --pink:#ff6b6b; --cyan:#a8f0d4; --dim:#85a99c; --bg:#050e0c; --line:#24493d; --button:#0a1b17; --panel:rgba(9,25,21,.9); --chosen:#173b30 }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 ui-monospace,Menlo,monospace; height:100vh; overflow:hidden }
+  nav { position:fixed; top:12px; left:50%; transform:translateX(-50%); display:flex; gap:6px; z-index:3 }
+  button, input, select { font:inherit; color:var(--cyan); background:var(--button); border:1px solid var(--line); padding:4px 10px }
+  button { cursor:pointer } button.on { background:var(--chosen); border-color:var(--gold); color:var(--gold) }
+  h2 { font-size:12px; letter-spacing:3px; color:var(--pink); margin:0 0 8px }
+  .box { border:1px solid var(--line); background:var(--panel); padding:14px 16px }
+  .dim { color:var(--dim) }
+  #readings { margin-top:8px }
+  .cite { background:none; border:0; padding:0; font:inherit; color:var(--gold); text-decoration:underline; text-underline-offset:3px; cursor:pointer }
+  #passage { position:fixed; inset:0; z-index:10; background:#000a; display:flex; align-items:center; justify-content:center; padding:24px }
+  #passage[hidden] { display:none }
+  #passage .box { width:min(680px, 100%); max-height:100%; display:flex; flex-direction:column; background:var(--bg) }
+  #passage-bar { display:flex; gap:8px; align-items:center }
+  #prayers { position:fixed; inset:0; z-index:10; background:#000a; display:flex; align-items:center; justify-content:center; padding:24px }
+  #prayers[hidden] { display:none }
+  #prayers .box { width:min(680px, 100%); max-height:100%; display:flex; flex-direction:column; background:var(--bg) }
+  #prayers-bar { display:flex; gap:8px; align-items:center }
+  #prayers-bar h2 { flex:1; margin:0 }
+  #prayers-which { display:flex; gap:8px; margin-top:10px }
+  #prayers-text { overflow-y:auto; margin:12px 0; font-size:18px; line-height:1.7 }
+  #prayers-text p { margin:0 0 12px }
+  #month { position:fixed; inset:0; z-index:9; background:#000a; display:flex; align-items:center; justify-content:center; padding:24px }
+  #month[hidden] { display:none }
+  #month .box { width:min(980px, 100%); max-height:100%; overflow-y:auto; background:var(--bg) }
+  #month-bar { display:flex; gap:8px; align-items:center }
+  #month-bar h2 { flex:1; margin:0; text-align:center }
+  #month-days { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px; margin-top:12px }
+  #month-days .head { text-align:center; color:var(--dim) }
+  #month-days button { display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:2px; min-height:84px; padding:4px 6px; text-align:left; overflow:hidden; border-left-width:4px; font-size:12px; line-height:1.3 }
+  #month-days button b { font-size:15px }
+  #month-days button.fasting { border-left-color:var(--pink) }
+  #month-days button.eased { border-left-color:var(--cyan) }
+  #month-days button.now { border-color:var(--gold); box-shadow:0 0 10px rgba(255,207,107,.5) }
+  #month-days .holy { color:var(--gold) }
+  #month-days .yours { color:var(--pink); font-weight:bold }
+  #passage-bar h2 { flex:1; margin:0 }
+  #passage-versions { display:flex; gap:8px; margin-top:10px }
+  #passage-text { overflow-y:auto; margin:12px 0; font-size:18px; line-height:1.7 }
+  #passage-text sup { color:var(--dim); margin-right:3px }
+  #today { height:calc(100vh - 56px); margin-top:56px; overflow-y:auto; padding:8px 16px 32px }
+  #grid { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr); gap:12px; align-items:start }
+  #grid > div { display:flex; flex-direction:column; gap:12px }
+  #date { font-size:22px; color:var(--gold); text-shadow:0 0 14px rgba(255,207,107,.6) }
+  #feasts { font-size:20px; margin:6px 0 }
+  .name { display:inline-block; margin:2px 6px 2px 0; padding:1px 8px; border:1px solid var(--line) }
+  .name.mine { border-color:var(--gold); color:var(--gold); box-shadow:0 0 10px rgba(255,207,107,.5) }
+  .row { display:flex; gap:10px; justify-content:space-between; border-bottom:1px solid var(--rule); padding:4px 0 }
+  summary { cursor:pointer; color:var(--dim) }
+  #candle { float:right; width:10px; height:46px; margin:26px 6px 0 14px; background:linear-gradient(#e9c77d,#8a6a34); position:relative; cursor:pointer }
+  #candle::before { content:''; position:absolute; left:0; top:-22px; width:10px; height:18px; border-radius:50% 50% 45% 45%;
+    background:radial-gradient(circle at 50% 70%,#fff6c8,#ffb03a 55%,transparent 75%); box-shadow:0 0 30px 12px rgba(255,170,60,.28); animation:flame 1.7s infinite alternate }
+  @keyframes flame { 30% { transform:scale(.9,1.08) } 60% { transform:scale(1.06,.93) } 100% { transform:skewX(3deg) } }
+  #map { position:fixed; inset:0; cursor:grab }
+  #glow { position:fixed; inset:0; width:100%; height:100%; pointer-events:none }
+  #legend { position:fixed; left:12px; bottom:12px; max-width:360px }
+  #picked { position:fixed; left:12px; top:64px; max-width:320px; max-height:calc(100vh - 340px); overflow-y:auto; z-index:1 }
+  #views { position:fixed; right:12px; top:12px; display:flex; flex-direction:column; gap:6px }
+  #loading { position:fixed; top:58px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:10px; padding:6px 14px; color:var(--gold); pointer-events:none }
+  #loading i { width:14px; height:14px; border-radius:50%; border:2px solid rgba(255,207,107,.25); border-top-color:var(--gold); animation:spin .8s linear infinite }
+  @keyframes spin { to { transform:rotate(360deg) } }
+  #near, #visits { position:fixed; right:12px; top:240px; width:320px; max-height:calc(100vh - 300px); overflow-y:auto }
+  #visits .row { align-items:center; cursor:pointer } #visits .row span:first-child { flex:1 }
+  #near .row { align-items:center; cursor:pointer } #near .row span:first-child { flex:1 } #near .lit { color:var(--gold) }
+  #rope { height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding-top:40px; user-select:none }
+  #knots { height:min(62vh,90vw); cursor:pointer }
+  #knots circle { fill:var(--knot); stroke:var(--knot-line); stroke-width:1.5 }
+  #knots circle.done { fill:var(--gold); stroke:#fff1c4; filter:drop-shadow(0 0 4px var(--gold)) }
+  #knots circle.next { stroke:var(--pink); stroke-width:2.5 }
+  #knots path { stroke:var(--gold); stroke-width:6; fill:none; stroke-linecap:round }
+  #knots text { fill:var(--gold); text-anchor:middle; font-family:inherit }
+  #prayer { font-size:20px; color:var(--gold); text-shadow:0 0 14px rgba(255,207,107,.6) }
+  #sizes { display:flex; gap:6px; flex-wrap:wrap; justify-content:center }
+  #search { position:fixed; left:12px; top:12px; width:220px; z-index:2 }
+  #q { width:100% }
+  #hits { width:300px; max-height:52vh; overflow-y:auto; padding:8px 12px }
+  #hits .row { cursor:pointer } #hits .row span:first-child { flex:1 }
+  #lang { position:fixed; right:12px; bottom:12px; z-index:3 }
+  .jump { cursor:pointer; text-decoration:underline dotted }
+  #dial { width:150px; filter:drop-shadow(0 0 8px rgba(255,207,107,.35)) }
+  #dial circle { fill:none; stroke:var(--line); stroke-width:2 }
+  #dial line { stroke:var(--gold); stroke-linecap:round } #dial line.minute { stroke:var(--cyan) }
+  #dial text { fill:var(--gold); font-size:13px; text-anchor:middle; dominant-baseline:central; font-family:inherit }
+  #byz { font-size:24px; color:var(--gold) }
+  #count { display:flex; justify-content:center; gap:14px; color:var(--gold); text-shadow:0 0 14px rgba(255,207,107,.5) }
+  #count b { display:block; font-size:34px; font-weight:normal } #count small { color:var(--dim); text-shadow:none }
+  #count .risen { font-size:28px }
+  #holy .row { text-align:left } #holy .row.now { color:var(--gold); border-bottom-color:var(--gold) } #holy .row.past { opacity:.4 }
+  button.name { cursor:pointer; font:inherit; color:inherit; background:none; padding:1px 8px } button.name small { color:var(--dim); margin-left:6px }
+  button.name.mine { color:var(--gold); border-color:var(--gold) } button.name.open { border-color:var(--cyan); color:var(--cyan) }
+  #forms:not(:empty) { margin-top:8px; padding-top:8px; border-top:1px solid var(--line) }
+  #week .row { justify-content:flex-start; white-space:nowrap } #week .row span:first-child { width:86px; flex:none }
+  #week .row span:nth-child(2) { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis }
+  #ahead { margin-top:10px; padding-top:8px; border-top:1px solid var(--line) }
+  [hidden] { display:none !important }
+
+  /* Classical: white marble, Aegean blue and old gold, with square-cut panels. */
+  body[data-theme=classical] { --gold:#7a5600; --pink:#1f5f99; --cyan:#173f66; --ink:#1c2733; --dim:#56657a; --bg:#e9e7e1; --line:#a9b4c2; --rule:#d5d9df; --button:#f6f5f1; --panel:rgba(252,251,248,.95); --chosen:#f1e6c4;
+    --knot:#dfe3e8; --knot-line:#8493a8; --sea:#8fb4cf; --land:#f2efe6; --shore:#6f7f93; --coast:#1f5f99; --lamp:#173f66; --abbey:#8a3b5c; --mark:#c22f2f }
+  body[data-theme=classical][data-season=lent] { --pink:#6a3f8f; --chosen:#e6daf0 }
+  body[data-theme=classical] { font:15px/1.5 "Times New Roman",Tinos,"Liberation Serif",serif;
+    background-image:linear-gradient(115deg, transparent 42%, rgba(120,135,160,.09) 43%, transparent 45%), linear-gradient(68deg, transparent 61%, rgba(120,135,160,.07) 62%, transparent 65%);
+    background-size:520px 380px, 410px 530px }
+  body[data-theme=classical] .box { border:1px solid var(--line); border-top:5px double var(--pink); box-shadow:0 2px 14px rgba(40,55,80,.14) }
+  body[data-theme=classical] h2 { font-size:14px; text-align:center; letter-spacing:5px; border-bottom:1px solid var(--line); padding-bottom:6px }
+
+  /* Medieval: a manuscript page, brown ink with headings in red. */
+  body[data-theme=medieval] { --gold:#97201a; --pink:#97201a; --cyan:#3a2410; --ink:#2b1a0b; --dim:#6d5433; --bg:#d8c295; --line:#8a6a3c; --rule:#c4a873; --button:#ecdcb4; --panel:rgba(243,230,196,.96); --chosen:#e0c48a;
+    --knot:#c9ad76; --knot-line:#5c4020; --sea:#9fb0a4; --land:#e9d6a8; --shore:#5c4020; --coast:#33506b; --lamp:#3a2410; --abbey:#1f4a8a; --mark:#1f4a8a }
+  body[data-theme=medieval][data-season=lent] { --pink:#5b2a6e; --gold:#5b2a6e }
+  body[data-theme=medieval] { font:16px/1.5 "Times New Roman",Tinos,"Liberation Serif",serif;
+    background-image:radial-gradient(ellipse at center, transparent 55%, rgba(90,55,20,.28)), radial-gradient(circle at 30% 40%, rgba(120,80,30,.08), transparent 30%), radial-gradient(circle at 75% 70%, rgba(120,80,30,.10), transparent 25%) }
+  body[data-theme=medieval] .box { border:2px solid var(--line); outline:1px solid var(--pink); outline-offset:-7px; border-radius:2px; box-shadow:0 3px 16px rgba(60,35,10,.3) }
+  body[data-theme=medieval] h2 { font-size:17px; font-style:italic; letter-spacing:1px; text-align:center }
+  body[data-theme=medieval] h2::before, body[data-theme=medieval] h2::after { content:'❦'; font-style:normal; margin:0 8px }
+  body[data-theme=medieval] #feasts { font-size:23px }
+  body[data-theme=medieval] #feasts::first-letter { font-size:44px; color:var(--pink) }
+
+  /* Ink on a light page does not glow. */
+  body[data-theme=classical] *, body[data-theme=medieval] * { text-shadow:none }
+  body[data-theme=classical] .name.mine, body[data-theme=medieval] .name.mine { box-shadow:none; background:var(--chosen) }
+  body[data-theme=classical] #knots circle.done, body[data-theme=medieval] #knots circle.done { stroke:var(--ink); filter:none }
+  body[data-theme=classical] #dial, body[data-theme=medieval] #dial { filter:none }
+
+  /* Byzantine: porphyry, gold leaf and parchment, with arched panels. */
+  body[data-theme=byzantine] { --gold:#f2c14e; --pink:#e8a33d; --cyan:#f3dfb2; --ink:#f6ead0; --dim:#c3a27c; --bg:#1d070b; --line:#8a6a24; --rule:#4a2a1c; --button:#33101a; --panel:rgba(52,14,24,.92); --chosen:#5c2416;
+    --knot:#3a1420; --knot-line:#8a6a24; --sea:#0d1b3a; --land:#4a2a1e; --shore:#b8913a; --coast:#f2c14e; --lamp:#f6ead0; --abbey:#e8865a; --mark:#ff6a4d }
+  body[data-theme=byzantine][data-season=lent] { --bg:#150a20; --button:#261236; --panel:rgba(38,18,54,.92); --chosen:#43205a }
+  body[data-theme=byzantine] { font:16px/1.5 "Times New Roman",Tinos,"Liberation Serif",serif;
+    background-image:radial-gradient(circle at 50% 50%, rgba(242,193,78,.09) 1.5px, transparent 2px), radial-gradient(circle at 50% 50%, rgba(242,193,78,.05) 1px, transparent 1.5px);
+    background-size:22px 22px, 11px 11px }
+  body[data-theme=byzantine] .box { border:3px double var(--line); border-radius:4px; box-shadow:0 6px 24px rgba(0,0,0,.45) }
+  body[data-theme=byzantine] #grid .box { border-radius:26px 26px 4px 4px; padding-top:18px }
+  body[data-theme=byzantine] button, body[data-theme=byzantine] input { border-radius:3px }
+  body[data-theme=byzantine] h2 { font-size:14px; color:var(--gold); text-align:center }
+  body[data-theme=byzantine] h2::before, body[data-theme=byzantine] h2::after { content:'✦'; font-size:10px; margin:0 8px; opacity:.8 }
+  body[data-theme=byzantine] #feasts { font-size:23px }
+  #theme { position:fixed; right:64px; bottom:12px; z-index:3 }
+  #themes { position:fixed; right:64px; bottom:52px; z-index:4; display:flex; flex-direction:column; gap:6px; min-width:170px; padding:8px }
+  #themes button { text-align:left }
+  @media (max-width:1040px) { #grid { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) } #grid > div:last-child { grid-column:1 / -1 } }
+  @media (max-width:700px) { #grid { grid-template-columns:minmax(0,1fr) } }
