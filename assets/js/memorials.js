@@ -21,8 +21,13 @@ async function listDead() {
     const list = all[i].list || [], next = list.find(m => m.date >= now);
     const who = el('span', person.name, 'jump');
     who.onclick = () => { openDead.has(person) ? openDead.delete(person) : openDead.add(person); listDead(); };
+    // A second press removes: the desktop window has no confirmation pop-ups.
     drop.onclick = () => {
-      if (!confirm(t(`Remove ${person.name}?`, `Να αφαιρεθεί: ${person.name};`))) return;
+      if (drop.textContent === '×') {
+        drop.textContent = t('REMOVE?', 'ΔΙΑΓΡΑΦΗ;');
+        setTimeout(() => { drop.textContent = '×'; }, 4000);
+        return;
+      }
       departed = departed.filter(p => p !== person); keepDead(); listDead();
     };
     head.append(who, el('span', next ? `${memorialName(next)} · ${short(next.date)}` : '', 'dim'), drop);
