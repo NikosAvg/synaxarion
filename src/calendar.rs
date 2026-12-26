@@ -131,6 +131,33 @@ pub fn fasting(at: i64) -> (&'static str, &'static str) {
     (NONE, "")
 }
 
+/// The long fast a day belongs to, if any.
+fn long_fast_of(at: i64) -> Option<&'static str> {
+    let (y, m, d) = civil(at);
+    let e = at - pascha(y);
+    match () {
+        _ if (-48..0).contains(&e) => Some("Great Lent"),
+        // It has no days at all in years when Pascha is very late.
+        _ if e >= 57 && (m < 6 || (m == 6 && d <= 28)) => Some("Apostles' fast"),
+        _ if m == 8 && d < 15 => Some("Dormition fast"),
+        _ if (m == 11 && d >= 15) || (m == 12 && d <= 24) => Some("Nativity fast"),
+        _ => None,
+    }
+}
+
+/// The long fast being kept on a day, or else the next one: its name, first and last day.
+pub fn long_fast(at: i64) -> Option<(&'static str, i64, i64)> {
+    let (mut first, name) = (at..at + 400).find_map(|d| long_fast_of(d).map(|n| (d, n)))?;
+    let mut last = first;
+    while long_fast_of(first - 1) == Some(name) {
+        first -= 1;
+    }
+    while long_fast_of(last + 1) == Some(name) {
+        last += 1;
+    }
+    Some((name, first, last))
+}
+
 /// The season of the church year that sets the app's colours.
 pub fn season(at: i64) -> &'static str {
     let (y, m, d) = civil(at);
@@ -353,6 +380,9 @@ pub fn about(at: i64) -> Value {
         "stems": stems(at),
         "next": next.map(|d| json!({"date": iso(d), "in": d - at, "name": feasts(d)[0].0})),
         "pascha": {"date": iso(easter), "in": easter - at},
+        "longFast": long_fast(at).map(|(name, first, last)| json!({
+            "name": name, "from": iso(first), "to": iso(last), "length": last - first + 1, "in": first - at,
+        })),
         "week": (at + 1..at + 8).map(|d| json!({
             "date": iso(d), "weekday": weekday(d), "fast": fasting(d).0,
             "feasts": feasts(d).iter().map(|f| f.0).collect::<Vec<_>>(),
@@ -386,6 +416,20 @@ mod tests {
         assert_eq!(when("Άγιον Πάσχα"), Some((2027, 5, 2)));
         assert_eq!(when("Αγίου Νικολάου"), Some((2027, 12, 6)));
         assert_eq!(when("Σύναξη της Θεοτόκου"), Some((2026, 12, 26)));
+    }
+
+    #[test]
+    fn looks_ahead_to_the_long_fasts() {
+        let is = |at: i64, name: &str, from: (i64, i64, i64), to: (i64, i64, i64)| {
+            let (found, first, last) = long_fast(at).unwrap();
+            assert_eq!((found, civil(first), civil(last)), (name, from, to));
+        };
+        is(day(2026, 12, 26), "Great Lent", (2027, 3, 15), (2027, 5, 1));
+        is(day(2027, 4, 1), "Great Lent", (2027, 3, 15), (2027, 5, 1));
+        // Pascha late in 2027 leaves one day; later still in 2024, none at all.
+        is(day(2027, 5, 2), "Apostles' fast", (2027, 6, 28), (2027, 6, 28));
+        is(day(2024, 5, 10), "Dormition fast", (2024, 8, 1), (2024, 8, 14));
+        is(day(2026, 11, 20), "Nativity fast", (2026, 11, 15), (2026, 12, 24));
     }
 
     #[test]

@@ -105,6 +105,14 @@ function draw() {
   easter.onclick = () => { offset += d.pascha.in; load(); };
   const ahead = [easter];
   if (d.next) ahead.unshift(el('div', `${feast(d.next.name)} · ${days(d.next.in)}`));
+  // The long fast being kept, or the next one. Press it to see its first day.
+  if (d.longFast) {
+    const f = d.longFast, name = fast(f.name), running = f.in <= 0;
+    const line = el('div', `${name[0].toUpperCase()}${name.slice(1)} · ` + (running ? t(`day ${1 - f.in} of ${f.length}`, `ημέρα ${1 - f.in} από ${f.length}`) : days(f.in)), 'jump');
+    const span = f.length === 1 ? `${short(f.from)} · ${t('1 day', '1 ημέρα')}` : `${short(f.from)} – ${short(f.to)} · ${t(`${f.length} days`, `${f.length} ημέρες`)}`;
+    line.onclick = () => { offset += f.in; load(); };
+    ahead.push(el('div', '', 'gap'), line, el('div', span, 'dim'));
+  }
   $('ahead').replaceChildren(...ahead);
 }
 

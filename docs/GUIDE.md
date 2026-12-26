@@ -15,6 +15,7 @@ Three tabs sit at the top. The last button in that bar switches between English 
 - **Name days** shows one name for each group, with the number of other forms. Press it to see them. Your own people come first, in gold.
 - In **the week ahead**, rest the pointer on a line to read all of it.
 - **Until Pascha** counts down to the midnight of the Resurrection. In Holy Week it lists each day.
+- Below it is the next long fast (Great Lent, the Apostles', Dormition or Nativity fast), with its dates and length. During one, it says which day you are on. Press it to see its first day.
 - Press the underlined **Pascha** line under *Ahead* to jump to Easter Sunday.
 
 **Find** answers when a saint or feast comes next: type one, in English or Greek, or a name in Greek. Press a result to see that day.

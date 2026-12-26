@@ -13,7 +13,7 @@ A desktop app for the day in the Orthodox church year, as kept in Greece. In Eng
 - Find when a saint, feast or name day comes next.
 - The Apostle and Gospel of the Liturgy for 2026 and 2027. Click one to read it in the original Greek, in Vamvas's translation or in English.
 - Short morning, evening and compline prayers in Greek.
-- A Pascha countdown, Byzantine time, bells and semantron.
+- A Pascha countdown, the next long fast, Byzantine time, bells and semantron.
 
 **Your own**
 - Your people's name days, with reminders and a calendar file for any calendar app.
