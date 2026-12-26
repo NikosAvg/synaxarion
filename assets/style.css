@@ -59,7 +59,9 @@
   @keyframes flame { 30% { transform:scale(.9,1.08) } 60% { transform:scale(1.06,.93) } 100% { transform:skewX(3deg) } }
   #map { position:fixed; inset:0; cursor:grab }
   #glow { position:fixed; inset:0; width:100%; height:100%; pointer-events:none }
-  #legend { position:fixed; left:12px; bottom:12px; max-width:360px }
+  #legend { position:fixed; left:12px; bottom:12px; max-width:340px; padding:10px 12px }
+  #saved, #key { margin-top:8px }
+  #foot { margin-top:8px; display:flex; align-items:center; gap:10px; font-size:12px }
   #picked { position:fixed; left:12px; top:64px; max-width:320px; max-height:calc(100vh - 340px); overflow-y:auto; z-index:1 }
   #picked { width:280px }
   #picked .wide { display:block; width:100%; margin-top:6px }
@@ -70,7 +72,8 @@
   #loading i { width:14px; height:14px; border-radius:50%; border:2px solid rgba(255,207,107,.25); border-top-color:var(--gold); animation:spin .8s linear infinite }
   @keyframes spin { to { transform:rotate(360deg) } }
   #zoom { display:flex; gap:6px } #zoom button { flex:1; font-size:18px; line-height:1 }
-  #near, #visits { position:fixed; right:12px; top:280px; width:320px; max-height:calc(100vh - 340px); overflow-y:auto }
+  #spots { display:flex; flex-direction:column; gap:6px } #spots button { color:var(--dim) }
+  #near, #visits { position:fixed; right:12px; top:200px; width:320px; max-height:calc(100vh - 260px); overflow-y:auto }
   #visits .row { align-items:center; cursor:pointer } #visits .row span:first-child { flex:1 }
   #near .row { align-items:center; cursor:pointer } #near .row span:first-child { flex:1 } #near .lit { color:var(--gold) }
   #rope { height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding-top:40px; user-select:none }

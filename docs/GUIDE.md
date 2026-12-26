@@ -64,17 +64,17 @@ With **Reminders** on, you are told once in the week before the suggested Saturd
 *The picture uses sample churches.*
 
 - Country names show in the language of the app; where two would overlap, only one is shown.
-- Drag to move. Zoom by scrolling, pinching, double-clicking (with Shift to go back) or **+** and **−**. **ATHOS**, **METEORA** and **CORFU** jump there.
+- Drag to move. Zoom by scrolling, pinching, double-clicking (with Shift to go back) or **+** and **−**. **PLACES** on the right jumps to Greece, Athos, Meteora or Corfu.
 - Churches too close to tell apart show as a circle with their number. Press it to zoom in there. Today's churches and your own are always shown one by one.
 - The wide view shows monasteries. Zoom in to see churches and the real coastline. The first load of an area can take a minute.
-- The line at the bottom shows a distance on the map.
+- The line at the bottom shows a distance on the map. **Map key** (bottom left) explains the icons.
 - Zoom in close and names appear under the icons. Where two would overlap, only one is shown.
 - Press an icon for its name, **Directions** and the visit buttons. **More** holds **My parish**, the feast day and **Edit on OpenStreetMap**. Many small chapels have no name in OpenStreetMap. A church mapped twice, as a building and as a point inside it, is shown once; after updating the app, press **Update Greece** once.
 - **Name a chapel:** press a church with no name, type one and press **SAVE**. It shows on the map, is found by search and can glow on its feast day. Only you see it, and it goes into your backup. To remove it, clear the box and save.
 - A church abroad is named in the app's language when OpenStreetMap has that name, with the local name under it. Where there is no Greek name, the English one is used; where there is neither, the local one. After updating the app, press **Update Greece** once if you had downloaded it.
 - A **gold** icon with pulses has a name that matches today's feast or saints. This is a guess from the name, so check before you set out.
 - **Find a church** (top left) searches the areas you have already opened. A short stem such as `σπυριδ` finds more forms.
-- **All of Greece:** **Download all of Greece** (bottom left) saves every church on your computer, so search and Near me cover the whole country. It can take a few minutes. Press **Update Greece** now and then.
+- **All of Greece:** **Download all of Greece** (bottom left; once saved, under **Map key**) saves every church on your computer, so search and Near me cover the whole country. It can take a few minutes. Press **Update Greece** now and then.
 - **Your parish and feast days:** press a church, then **My parish** to ring it in pink. Type its feast as `DD/MM` and save to replace the guess from its name. For your parish, reminders then tell you about its feast. For a feast that moves with Pascha, such as Ascension or the Life-giving Spring, pick it from the list under the date instead.
 - **Near me:** the first time, press on the map where you live. It lists churches within 25 km that are celebrating today, or the closest ones if none are.
 

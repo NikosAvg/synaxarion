@@ -197,7 +197,19 @@ async function near() {
   }), change);
   if (found.pending || found.error) looking = setTimeout(near, found.error ? 61000 : 2000);
 }
+// The places to jump to, folded away until asked for.
+function spots(open) {
+  $('spots').hidden = !open; $('places').setAttribute('aria-expanded', open);
+  $('places').textContent = t('PLACES', 'ΜΕΡΗ') + (open ? ' ▴' : ' ▾');
+  if (!open) return;
+  // The panels below would be covered.
+  $('near').hidden = $('visits').hidden = true; choosing = false; clearTimeout(looking);
+  $('nearby').classList.remove('on'); $('seen').classList.remove('on');
+}
+$('places').onclick = () => spots($('spots').hidden);
+
 $('nearby').onclick = () => {
+  spots(false);
   const open = $('near').hidden;
   $('visits').hidden = true; $('seen').classList.remove('on');
   $('near').hidden = !open; choosing = false; clearTimeout(looking);
@@ -208,6 +220,7 @@ $('nearby').onclick = () => {
 };
 
 $('seen').onclick = () => {
+  spots(false);
   const open = $('visits').hidden;
   $('near').hidden = true; choosing = false; clearTimeout(looking); $('nearby').classList.remove('on');
   $('visits').hidden = !open; $('seen').classList.toggle('on', open);
@@ -255,4 +268,4 @@ canvas.addEventListener('gesturechange', e => { e.preventDefault(); zoomAt(e.cli
 canvas.ondblclick = e => { if (!choosing) zoomAt(e.clientX, e.clientY, view.zoom * (e.shiftKey ? .5 : 2)); };
 $('closer').onclick = () => zoomAt(innerWidth/2, innerHeight/2, view.zoom * 2);
 $('farther').onclick = () => zoomAt(innerWidth/2, innerHeight/2, view.zoom / 2);
-for (const b of document.querySelectorAll('[data-v]')) b.onclick = () => { const [lat, lon, zoom] = b.dataset.v.split(',').map(Number); Object.assign(view, { lat, lon, zoom }); moved(); };
+for (const b of document.querySelectorAll('[data-v]')) b.onclick = () => { const [lat, lon, zoom] = b.dataset.v.split(',').map(Number); Object.assign(view, { lat, lon, zoom }); spots(false); moved(); };

@@ -246,7 +246,18 @@ async function greece(start) {
   $('all-note').textContent = s.error ? trouble(s.error)
     : s.busy ? t('This can take a few minutes.', 'Μπορεί να πάρει μερικά λεπτά.')
     : s.count ? t(`${s.count} churches saved on this computer`, `${s.count} ναοί αποθηκευμένοι στον υπολογιστή`) : '';
+  // Once Greece is saved, the button waits under the map key.
+  settled = !!s.count && !s.busy && !s.error;
+  tidy();
   if (s.busy) setTimeout(greece, 3000);
   else if (start === undefined && s.count) ask();
 }
 $('all').onclick = () => greece(true);
+let settled = false;
+const tidy = () => { $('saved').hidden = settled && $('key').hidden; };
+$('keys').onclick = () => {
+  const open = $('key').hidden;
+  $('key').hidden = !open; tidy();
+  $('keys').setAttribute('aria-expanded', open);
+  $('keys').textContent = t('MAP KEY', 'ΥΠΟΜΝΗΜΑ') + (open ? ' ▴' : ' ▾');
+};
