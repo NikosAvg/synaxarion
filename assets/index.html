@@ -457,7 +457,7 @@ let g = canvas.getContext('2d');
 // Draws an icon somewhere other than the map.
 const icon = (context, draw) => { const map = g; g = context; draw(); g = map; };
 const view = { lat:38.4, lon:23.9, zoom:1 };
-let land = [], churches = [], coast = [], shore = [], hits = [], picked = null, timer = null;
+let countries = [], land = [], churches = [], coast = [], shore = [], hits = [], picked = null, timer = null;
 const scale = () => Math.min(innerWidth/13, innerHeight/8.5) * view.zoom;
 const project = (lon, lat) => [innerWidth/2 + (lon - view.lon)*scale()*.78, innerHeight/2 - (lat - view.lat)*scale()];
 const inverse = (x, y) => [view.lat - (y - innerHeight/2)/scale(), view.lon + (x - innerWidth/2)/(scale()*.78)];
@@ -476,6 +476,25 @@ function monastery(x, y, s, color) {
   g.fill();
   g.fillStyle = '#06060f'; g.beginPath(); g.rect(x - s*.25, y + s*.6, s*.5, s*.42); g.arc(x, y + s*.6, s*.25, Math.PI, 0); g.fill();
 }
+
+// Country names, the more important first; one that would run into another is left out.
+function names() {
+  g.font = '600 13px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.letterSpacing = '2px';
+  g.lineWidth = 3; g.lineJoin = 'round'; g.strokeStyle = ink.land; g.fillStyle = ink.text;
+  const taken = [];
+  for (const [lon, lat, en, el] of countries) {
+    const [x, y] = project(lon, lat);
+    if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
+    const name = capitals(t(en, el)), half = g.measureText(name).width/2 + 6;
+    if (taken.some(o => Math.abs(o.x - x) < o.half + half && Math.abs(o.y - y) < 18)) continue;
+    taken.push({ x, y, half });
+    g.globalAlpha = .7; g.strokeText(name, x, y); g.fillText(name, x, y);
+  }
+  g.globalAlpha = 1; g.letterSpacing = '0px';
+}
+
+// Greek capitals are written without accents.
+const capitals = text => text.normalize('NFD').replace(/\u0301/g, '').normalize('NFC').toUpperCase();
 
 function paint() {
   if ($('lumen').hidden) return;
@@ -501,6 +520,7 @@ function paint() {
       g.beginPath(); line.forEach(([lon, lat], i) => { const [x, y] = project(lon, lat); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
     }
   }
+  names();
   hits = [];
   const marked = churches.map(c => ({ c, lit: isLit(c) })).sort((a, b) => a.lit - b.lit);
   for (const { c, lit } of marked) {
@@ -909,7 +929,7 @@ try { theme = localStorage.getItem('theme'); } catch (e) {}
 if (!THEMES[theme]) theme = 'neon';
 function readColours() {
   const css = getComputedStyle(document.body), of = name => css.getPropertyValue(name).trim();
-  ink = { sea:of('--sea'), land:of('--land'), shore:of('--shore'), coast:of('--coast'), gold:of('--gold'), lamp:of('--lamp'), abbey:of('--abbey'), mark:of('--mark'),
+  ink = { text:of('--ink'), sea:of('--sea'), land:of('--land'), shore:of('--shore'), coast:of('--coast'), gold:of('--gold'), lamp:of('--lamp'), abbey:of('--abbey'), mark:of('--mark'),
     // Lamps add light on a dark map, and are painted on a light one.
     blend:theme === 'classical' || theme === 'medieval' ? 'source-over' : 'lighter' };
   // The neon sea follows the season, as the rest of the page does.
@@ -942,6 +962,7 @@ addEventListener('pointerdown', e => { if (!e.target.closest('#theme, #themes'))
 addEventListener('keydown', e => { if (e.key === 'Escape') themeMenu(false); });
 dress();
 get('land.json').then(d => { land = d; paint(); });
+get('countries.json').then(d => { countries = d; paint(); });
 load().then(listPeople);
 atLogin();
 

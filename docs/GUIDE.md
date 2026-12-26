@@ -37,6 +37,7 @@ Type a name in Greek, such as `Μαρία`, and press **+**. The list shows when
 
 *The picture uses sample churches.*
 
+- Country names show in the language of the app; where two would overlap, only one is shown.
 - Drag to move and scroll to zoom. **ATHOS**, **METEORA** and **CORFU** jump there.
 - The wide view shows monasteries. Zoom in to see churches and the real coastline. The first load of an area can take a minute.
 - Press an icon for its name and **Directions**.
