@@ -1,6 +1,6 @@
 # Synaxarion user guide
 
-Three tabs sit at the top. The button at the bottom right switches between English (**EN**) and Greek (**ΕΛ**).
+Three tabs sit at the top. The last button in that bar switches between English (**EN**) and Greek (**ΕΛ**).
 
 [The day](#the-day) · [Daily prayers](#daily-prayers) · [My people](#my-people) · [Add to your calendar](#add-to-your-calendar) · [Memorials](#memorials) · [Clock and bells](#clock-and-bells) · [Lumen Grid](#lumen-grid) · [Churches visited](#churches-visited) · [Prayer rope](#prayer-rope) · [Language and themes](#language-and-themes) · [Menu bar and start at login](#menu-bar-and-start-at-login) · [Backup and your data](#backup-and-your-data)
 
@@ -94,11 +94,11 @@ Press **space** or the rope for the next knot and **Backspace** to go back one. 
 
 ## Language and themes
 
-The button at the bottom right switches between English and Greek.
+The button at the right end of the top bar switches between English and Greek.
 
 ![The app in Greek](images/greek.png)
 
-The **Theme** button at the bottom right opens the list of looks: **Neon**, **Byzantine**, **Classical** (white marble and blue) and **Medieval** (a manuscript page). The app remembers your choice. In Lent they take on purple.
+The **Theme** button in the top bar opens the list of looks: **Neon**, **Byzantine**, **Classical** (white marble and blue) and **Medieval** (a manuscript page). The app remembers your choice. In Lent they take on purple.
 
 ## Menu bar and start at login
 

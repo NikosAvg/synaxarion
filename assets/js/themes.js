@@ -24,11 +24,11 @@ function readColours() {
 }
 function dress() {
   document.body.dataset.theme = theme;
-  $('theme').textContent = t('THEME', 'ΘΕΜΑ') + ' ▴';
+  $('theme').textContent = t('THEME', 'ΘΕΜΑ') + ' ▾';
   readColours(); legend();
   if (!$('lumen').hidden) paint();
 }
-// The list of themes, opened from the corner.
+// The list of themes, opened under its button.
 function themeMenu(open) {
   if (open) {
     $('themes').replaceChildren(...Object.keys(THEMES).map(name => {
@@ -42,6 +42,7 @@ function themeMenu(open) {
     }));
   }
   $('themes').hidden = !open;
+  if (open) $('themes').style.left = `${$('theme').getBoundingClientRect().left}px`;
   $('theme').setAttribute('aria-expanded', open);
 }
 $('theme').onclick = () => themeMenu($('themes').hidden);
