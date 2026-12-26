@@ -23,7 +23,7 @@ A desktop app for the day in the Orthodox church year, as kept in Greece, with a
 **Lumen Grid**
 - Churches and monasteries on a living map with country names, search and "celebrating near me".
 - Greek or English names for churches abroad, where the map has them.
-- Mark your parish, set a church's real feast day, and tick the churches you have visited.
+- Mark your parish, set a church's real feast day, name an unnamed chapel, and tick the churches you have visited.
 - Download every church in Greece once, for search and Near me without waiting.
 
 **The app**

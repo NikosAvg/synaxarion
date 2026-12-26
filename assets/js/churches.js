@@ -12,8 +12,9 @@ const directions = c => {
 };
 // What you have told the app about a church: that it is your parish, or its
 // real feast day, which then replaces the guess from its name.
-// A church's name in the language of the app, where the map has it.
-const churchName = c => t(c.en || c.name, /\p{Script=Greek}/u.test(c.name) ? c.name : c.en || c.name);
+// A church's name: the one you gave it, or else the map's, in the language of
+// the app where the map has it.
+const churchName = c => marks[markKey(c)]?.mine || t(c.en || c.name, /\p{Script=Greek}/u.test(c.name) ? c.name : c.en || c.name);
 // The name written there, when it is not the one shown.
 const localName = c => [c.local, c.name].find(n => n && n !== churchName(c)) || '';
 const titled = c => churchName(c) || t('no name on the map', 'χωρίς όνομα στον χάρτη');
@@ -35,11 +36,12 @@ function feastOn(feast, year) {
 function isLit(c) {
   const feast = marks[markKey(c)]?.feast;
   if (feast) return today != null && feastOn(feast, +today.date.slice(0, 4)) === dayMonth(today.date);
-  return (today?.stems || []).some(s => plain(c.name).includes(s));
+  const name = plain(marks[markKey(c)]?.mine || c.name);
+  return (today?.stems || []).some(s => name.includes(s));
 }
 function mark(c, change) {
   const key = markKey(c), now = { name:c.name, en:c.en, local:c.local, lat:c.lat, lon:c.lon, monastery:!!c.monastery, ...marks[key], ...change };
-  if (now.parish || now.feast || now.visited) marks[key] = now; else delete marks[key];
+  if (now.parish || now.feast || now.visited || now.mine) marks[key] = now; else delete marks[key];
   try { localStorage.setItem('marks', JSON.stringify(marks)); } catch (e) {}
   paint(); select(c, isLit(c)); near(); visits();
 }
@@ -90,6 +92,18 @@ function visited(c) {
   }
   return box;
 }
+// A name of your own, for a church the map leaves without one.
+function naming(c) {
+  const box = el('div'), mine = marks[markKey(c)]?.mine || '';
+  if (!mine && (c.name || c.en || c.local)) return box;
+  const name = el('input'); name.value = mine; name.maxLength = 80; name.placeholder = t('its name', 'το όνομά του'); name.style.width = '210px';
+  const save = el('button', t('SAVE', 'ΟΚ'));
+  save.onclick = () => mark(c, { mine:name.value.trim() });
+  name.onkeydown = e => { if (e.key === 'Enter') save.click(); };
+  box.style.marginTop = '8px'; box.append(name, ' ', save);
+  if (mine) box.append(el('div', t('your name for it', 'το όνομα που δώσατε'), 'dim'));
+  return box;
+}
 // The parish ring, and a date to set right.
 function marking(c) {
   const box = el('div'), known = marks[markKey(c)] || {};
@@ -124,7 +138,7 @@ function marking(c) {
 function select(c, lit) {
   $('picked').hidden = false;
   const go = el('button', t('DIRECTIONS', 'ΟΔΗΓΙΕΣ')); go.onclick = () => directions(c);
-  $('picked').replaceChildren(el('h2', c.monastery ? t('MONASTERY', 'ΜΟΝΑΣΤΗΡΙ') : t('CHURCH', 'ΝΑΟΣ')), el('div', titled(c)), el('div', localName(c), 'dim'), el('div', lit ? t('celebrating today', 'γιορτάζει σήμερα') : '', 'dim'), go, marking(c), visited(c));
+  $('picked').replaceChildren(el('h2', c.monastery ? t('MONASTERY', 'ΜΟΝΑΣΤΗΡΙ') : t('CHURCH', 'ΝΑΟΣ')), el('div', titled(c)), el('div', localName(c), 'dim'), el('div', lit ? t('celebrating today', 'γιορτάζει σήμερα') : '', 'dim'), go, naming(c), marking(c), visited(c));
 }
 function chooseHome() {
   choosing = true; clearTimeout(looking);
@@ -141,7 +155,7 @@ async function near() {
     .map(c => ({ c, d: km(home, [c.lat, c.lon]), lit: isLit(c) }))
     .filter(x => x.d <= RANGE).sort((a, b) => a.d - b.d);
   const lit = all.filter(x => x.lit);
-  const list = lit.length ? lit.slice(0, 12) : all.filter(x => x.c.name).slice(0, 5);
+  const list = lit.length ? lit.slice(0, 12) : all.filter(x => churchName(x.c)).slice(0, 5);
   const note = found.pending ? t('Looking around you…', 'Αναζήτηση γύρω σας…')
     : found.error && !all.length ? trouble(found.error)
     : lit.length ? t(`${lit.length} within ${RANGE} km`, `${lit.length} σε ακτίνα ${RANGE} χλμ`)

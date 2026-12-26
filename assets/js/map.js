@@ -186,7 +186,12 @@ async function search() {
   const found = text ? await get('api/search?q=' + encodeURIComponent(text)).catch(() => []) : [];
   if (turn !== sought) return;
   const here = [view.lat, view.lon];
-  const list = found.map(c => ({ c, d: km(here, [c.lat, c.lon]) })).sort((a, b) => a.d - b.d).slice(0, 12);
+  // The names you gave are kept here, not in the map data.
+  const words = plain(text).split(/\s+/).filter(Boolean);
+  const named = words.join('').length < 3 ? [] : Object.values(marks).filter(o => o.mine && words.every(w => plain(o.mine).includes(w)));
+  const known = new Set(named.map(markKey));
+  const all = [...named, ...found.filter(c => !known.has(markKey(c)))];
+  const list = all.map(c => ({ c, d: km(here, [c.lat, c.lon]) })).sort((a, b) => a.d - b.d).slice(0, 12);
   $('hits').hidden = text.length < 3;
   $('hits').replaceChildren(...list.map(({ c, d }) => {
     const row = el('div', '', 'row');
@@ -201,7 +206,7 @@ async function search() {
     return row;
   }));
   if (!list.length) $('hits').append(el('div', t('Nothing in the areas loaded so far. Visit the area on the map first.', 'Τίποτα στις περιοχές που έχουν φορτωθεί. Δείτε πρώτα την περιοχή στον χάρτη.'), 'dim'));
-  else $('hits').append(el('div', t(`${found.length} found in loaded areas`, `${found.length} στις φορτωμένες περιοχές`), 'dim'));
+  else $('hits').append(el('div', t(`${all.length} found`, `${all.length} βρέθηκαν`), 'dim'));
 }
 $('q').oninput = () => { clearTimeout(typing); typing = setTimeout(search, 300); };
 $('q').onfocus = () => { $('picked').hidden = true; if ($('q').value.trim()) search(); };

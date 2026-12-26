@@ -11,7 +11,7 @@ const SHAPES = {
   people: json(v => Array.isArray(v) && v.every(isText)),
   departed: json(v => Array.isArray(v) && v.every(p => isObject(p) && isText(p.name) && /^\d{4}-\d\d-\d\d$/.test(p.date))),
   marks: json(v => isObject(v) && Object.values(v).every(m => isObject(m) && isText(m.name) && isNumber(m.lat) && isNumber(m.lon)
-    && [m.feast, m.visited].every(x => !x || isText(x)))),
+    && [m.feast, m.visited, m.mine].every(x => !x || isText(x)))),
   rope: json(v => isObject(v) && [v.size, v.at, v.rounds].every(isNumber)),
   home: json(v => v === null || Array.isArray(v) && v.length === 2 && v.every(isNumber)),
   chime: json(v => isObject(v) && Array.isArray(v.hours)),
