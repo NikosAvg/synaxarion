@@ -82,17 +82,21 @@ fn show(app: &tauri::AppHandle) {
     }
 }
 
-/// A small cross, black on clear, which macOS tints to suit the menu bar.
+/// The three-bar Orthodox cross, black on clear, which macOS tints to suit the menu bar.
 fn cross() -> Image<'static> {
     const SIZE: u32 = 36;
+    let inside = |x: f32, y: f32| {
+        let bar = |left: f32, right: f32, top: f32, bottom: f32| x >= left && x < right && y >= top && y < bottom;
+        // The footrest rises on the left as you look at it.
+        let foot = (10.0..26.0).contains(&x) && (y - (23.5 + (x - 10.0) * 0.375)).abs() < 1.8;
+        bar(16.0, 20.0, 1.0, 35.0) || bar(12.0, 24.0, 5.0, 8.0) || bar(6.0, 30.0, 12.0, 16.0) || foot
+    };
     let mut pixels = vec![0; (SIZE * SIZE * 4) as usize];
     for y in 0..SIZE {
         for x in 0..SIZE {
-            let upright = (16..20).contains(&x) && (3..33).contains(&y);
-            let arm = (8..28).contains(&x) && (10..14).contains(&y);
-            if upright || arm {
-                pixels[((y * SIZE + x) * 4 + 3) as usize] = 255;
-            }
+            // Sixteen samples a pixel, so the slanted bar has smooth edges.
+            let hit = (0..16).filter(|i| inside(x as f32 + ((i % 4) as f32 + 0.5) / 4.0, y as f32 + ((i / 4) as f32 + 0.5) / 4.0)).count();
+            pixels[((y * SIZE + x) * 4 + 3) as usize] = (hit * 255 / 16) as u8;
         }
     }
     Image::new_owned(pixels, SIZE, SIZE)

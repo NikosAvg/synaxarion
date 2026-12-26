@@ -104,7 +104,7 @@ The **Theme** button in the top bar opens the list of looks: **Neon**, **Byzanti
 
 ## Menu bar and start at login
 
-The small cross in the menu bar shows today's feast and fast. Closing the window hides it there, so reminders and bells keep working. **Open** or the Dock icon brings it back, and **Quit** (or ⌘Q) ends the app.
+The small Orthodox cross in the menu bar shows today's feast and fast. Closing the window hides it there, so reminders and bells keep working. **Open** or the Dock icon brings it back, and **Quit** (or ⌘Q) ends the app.
 
 **Start at login**, under **My people**, opens Synaxarion in the menu bar without showing its window the next time you log in. Move the app to Applications first, because the computer remembers where it was when you turned this on. Press the button again to turn it off.
 
