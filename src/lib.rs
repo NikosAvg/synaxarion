@@ -38,6 +38,7 @@ const SCRIPTS: &[(&str, &str)] = &[
     script!("bells"),
     script!("reminders"),
     script!("backup"),
+    script!("find"),
     script!("start"),
 ];
 const LAND: &str = include_str!("../assets/land.json");
@@ -315,6 +316,18 @@ impl Engine {
                     "souls": memorials::soul_saturdays(today),
                 })),
                 _ => bad(),
+            },
+            "/api/feasts" => match value(query, "date").and_then(date) {
+                Some(day) => json_answer(
+                    calendar::upcoming(day)
+                        .into_iter()
+                        .map(|(name, at)| {
+                            let (y, m, d) = calendar::civil(at);
+                            json!({"name": name, "date": format!("{y:04}-{m:02}-{d:02}"), "in": at - day})
+                        })
+                        .collect(),
+                ),
+                None => bad(),
             },
             "/api/find" => match (value(query, "name"), value(query, "date").and_then(date)) {
                 (Some(name), Some(day)) => json_answer(

@@ -17,6 +17,8 @@ Three tabs sit at the top. The last button in that bar switches between English 
 - **Until Pascha** counts down to the midnight of the Resurrection. In Holy Week it lists each day.
 - Press the underlined **Pascha** line under *Ahead* to jump to Easter Sunday.
 
+**Find** answers when a saint or feast comes next: type one, in English or Greek, or a name in Greek. Press a result to see that day.
+
 ![Month view](images/month.png)
 
 ### Apostle and Gospel

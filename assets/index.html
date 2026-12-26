@@ -14,6 +14,11 @@
   <div id="prayers-text" lang="grc"></div>
   <div class="dim" data-el="Σύντομη μορφή, στο πρωτότυπο. Για την πλήρη ακολουθία δείτε το Ωρολόγιο. Ψαλμοί: Εβδομήκοντα (έκδοση Brenton)· ο 69ος όπως στο Ωρολόγιο.">A short form, in the original Greek. See a Horologion for the full service. Psalms: the Septuagint (Brenton's edition); Psalm 69 as the Horologion reads it.</div>
 </div></div>
+<div id="finder" hidden><div class="box" role="dialog" aria-modal="true">
+  <div id="finder-bar"><h2 data-el="ΠΟΤΕ ΓΙΟΡΤΑΖΕΙ">WHEN IS IT?</h2><button id="finder-close">✕</button></div>
+  <input id="finder-q" placeholder="a saint, a feast or a name" data-el-placeholder="άγιος, γιορτή ή όνομα" autocomplete="off">
+  <div id="finder-hits"></div>
+</div></div>
 <div id="passage" hidden role="dialog" aria-modal="true" aria-labelledby="passage-title">
   <div class="box">
     <div id="passage-bar"><h2 id="passage-title"></h2><button id="passage-close">✕</button></div>
@@ -33,7 +38,7 @@
   <div>
     <section class="box day">
       <div id="candle" role="button" aria-label="Ring the bells"></div>
-      <div id="days-bar"><button id="prev">◀</button> <button id="now" data-el="ΣΗΜΕΡΑ">TODAY</button> <button id="next">▶</button> <button id="month-open" data-el="ΜΗΝΑΣ">MONTH</button> <button id="pray-open" data-el="ΠΡΟΣΕΥΧΕΣ">PRAYERS</button></div>
+      <div id="days-bar"><button id="prev">◀</button> <button id="now" data-el="ΣΗΜΕΡΑ">TODAY</button> <button id="next">▶</button> <button id="month-open" data-el="ΜΗΝΑΣ">MONTH</button> <button id="pray-open" data-el="ΠΡΟΣΕΥΧΕΣ">PRAYERS</button> <button id="find-open" data-el="ΕΥΡΕΣΗ">FIND</button></div>
       <div id="date"></div>
       <div id="feasts"></div>
       <div id="fast"></div>
@@ -110,4 +115,5 @@
 <script src="/js/bells.js"></script>
 <script src="/js/reminders.js"></script>
 <script src="/js/backup.js"></script>
+<script src="/js/find.js"></script>
 <script src="/js/start.js"></script>

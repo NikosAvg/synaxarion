@@ -289,6 +289,19 @@ pub fn feasts(at: i64) -> Vec<(&'static str, &'static str)> {
     out
 }
 
+/// Each feast of the list with the day it next falls on, soonest first.
+pub fn upcoming(today: i64) -> Vec<(&'static str, i64)> {
+    let mut out: Vec<(&'static str, i64)> = Vec::new();
+    for at in today..today + 400 {
+        for (name, _) in feasts(at) {
+            if !out.iter().any(|f| f.0 == name) {
+                out.push((name, at));
+            }
+        }
+    }
+    out
+}
+
 /// Word stems of today's saints, to light up churches that carry them.
 pub fn stems(at: i64) -> Vec<String> {
     let mut out: Vec<String> = feasts(at).iter().map(|f| f.1.to_string()).filter(|s| !s.is_empty()).collect();
@@ -363,6 +376,16 @@ mod tests {
             assert_eq!(weekday(pascha(y)), 0);
         }
         assert_eq!(civil(day(2026, 12, 25)), (2026, 12, 25));
+    }
+
+    #[test]
+    fn says_when_each_feast_comes_next() {
+        let list = upcoming(day(2026, 12, 26));
+        let when = |name: &str| list.iter().find(|f| f.0 == name).map(|f| civil(f.1));
+        assert_eq!(list.len(), 35);
+        assert_eq!(when("Άγιον Πάσχα"), Some((2027, 5, 2)));
+        assert_eq!(when("Αγίου Νικολάου"), Some((2027, 12, 6)));
+        assert_eq!(when("Σύναξη της Θεοτόκου"), Some((2026, 12, 26)));
     }
 
     #[test]
