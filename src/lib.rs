@@ -16,7 +16,29 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 const PAGE: &str = include_str!("../assets/index.html");
 const STYLE: &str = include_str!("../assets/style.css");
-const SCRIPT: &str = include_str!("../assets/app.js");
+/// The page's program, one file for each feature.
+macro_rules! script {
+    ($name:literal) => {
+        (concat!("/js/", $name, ".js"), include_str!(concat!("../assets/js/", $name, ".js")))
+    };
+}
+const SCRIPTS: &[(&str, &str)] = &[
+    script!("base"),
+    script!("today"),
+    script!("month"),
+    script!("memorials"),
+    script!("prayers"),
+    script!("people"),
+    script!("map"),
+    script!("churches"),
+    script!("glow"),
+    script!("rope"),
+    script!("themes"),
+    script!("time"),
+    script!("bells"),
+    script!("reminders"),
+    script!("start"),
+];
 const LAND: &str = include_str!("../assets/land.json");
 const COUNTRIES: &str = include_str!("../assets/countries.json");
 const PRAYERS: &str = include_str!("../assets/prayers.json");
@@ -271,7 +293,10 @@ impl Engine {
         let (status, kind, body) = match path {
             "/" => (200, "text/html; charset=utf-8", PAGE.as_bytes().to_vec()),
             "/style.css" => (200, "text/css; charset=utf-8", STYLE.as_bytes().to_vec()),
-            "/app.js" => (200, "text/javascript; charset=utf-8", SCRIPT.as_bytes().to_vec()),
+            script if script.starts_with("/js/") => match SCRIPTS.iter().find(|(path, _)| *path == script) {
+                Some((_, text)) => (200, "text/javascript; charset=utf-8", text.as_bytes().to_vec()),
+                None => (404, "text/plain", b"not found".to_vec()),
+            },
             "/land.json" => (200, "application/json", LAND.as_bytes().to_vec()),
             "/countries.json" => (200, "application/json", COUNTRIES.as_bytes().to_vec()),
             "/prayers.json" => (200, "application/json", PRAYERS.as_bytes().to_vec()),
@@ -338,7 +363,10 @@ mod tests {
         assert_eq!(engine.handle("/api/day?date=junk").status, 400);
         assert_eq!(engine.handle("/api/day?date=3000-01-01").status, 400);
         assert_eq!(engine.handle("/style.css").status, 200);
-        assert_eq!(engine.handle("/app.js").status, 200);
+        // every script the page asks for is there
+        for line in PAGE.lines().filter_map(|l| l.strip_prefix("<script src=\"")) {
+            assert_eq!(engine.handle(line.split('"').next().unwrap()).status, 200, "{line}");
+        }
         assert_eq!(engine.handle("/nothing").status, 404);
         assert!(get("/api/churches?area=34,19,42,30")["list"].is_array());
     }
