@@ -319,6 +319,7 @@ pub fn about(at: i64) -> Value {
         "date": iso(at),
         "weekday": weekday(at),
         "tone": tone(at),
+        "readings": crate::readings::on(&iso(at)),
         "season": season(at),
         "fast": level,
         "why": why,

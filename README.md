@@ -11,6 +11,7 @@ A desktop app for the day in the Orthodox church year, as kept in Greece, with a
 - **Synaxarion:** the day's feasts, name days, fast and tone, the week ahead, and your own people's name days with reminders.
 - **Lumen Grid:** churches and monasteries on a living map, with search and "celebrating near me".
 - **Your parish:** mark it, and give any church its real feast day, fixed or moving with Pascha.
+- **Churches visited:** tick the churches and monasteries you have been to, with the date.
 - **All of Greece:** download every church once, for search and Near me without waiting.
 - **Prayer rope:** 33, 50 or 100 knots.
 - **Add to calendar:** your people's name days and your parish's feast, for any calendar app.
@@ -24,6 +25,8 @@ The calendar, prayer rope and clock work offline. The map needs a connection. Li
 ![Lumen Grid, with sample churches](docs/images/map.png)
 
 *The map above shows a few sample churches. The app loads real ones from OpenStreetMap.*
+
+The day card also shows the references of the Apostle and Gospel for the Liturgy (2026 and 2027). Click a reference to read the passage, in the original Greek, in Vamvas's translation or in English.
 
 ## Install on a Mac
 
@@ -50,6 +53,9 @@ cd desktop && cargo tauri build     # the desktop app
 
 | Data | Source | Terms |
 | --- | --- | --- |
+| Apostle and Gospel references, 2026 and 2027 | the published calendar of the [Greek Orthodox Archdiocese of America](https://www.goarch.org/chapel/calendar), taken from the data file in [orthocal-python](https://github.com/brianglass/orthocal-python) (MIT) | chapter and verse only, no text |
+| Text of the readings | Greek: the Byzantine Textform (Robinson and Pierpont), from the [eBible corpus](https://github.com/BibleNLP/ebible); English: the World English Bible, from [open-bibles](https://github.com/seven1m/open-bibles) | public domain; New Testament only |
+| Vamvas's translation (1850) | [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases) | public domain; in katharevousa |
 | Name days | [alexstyl/Greek-namedays](https://github.com/alexstyl/Greek-namedays) (2016) | public domain; a few common names it lacks (George, Mark, Maria, Anna and relatives) are added by hand in `src/calendar.rs` |
 | Churches | OpenStreetMap, through the Overpass API; cached for a week | © OpenStreetMap contributors, ODbL |
 | Coastlines | Natural Earth for the wide view, OpenStreetMap up close | public domain; ODbL |

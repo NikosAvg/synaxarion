@@ -13,6 +13,12 @@ Three tabs sit at the top. The button at the bottom right switches between Engli
 - **Until Pascha** counts down to the midnight of the Resurrection. In Holy Week it lists each day.
 - Press the underlined **Pascha** line under *Ahead* to jump to Easter Sunday.
 
+### Apostle and Gospel
+
+Under the fast and the tone, the day card names the passages read at the Liturgy, for example Gospel: Matthew 12:15-21. Click a reference to read the passage. The buttons at the top of the window choose the original Greek, Neophytos Vamvas's translation of 1850 (in katharevousa) or English, and the choice is remembered; Escape or ✕ closes it. The Greek is the Byzantine Textform, which is close to the 1904 Patriarchal text read in church but not identical. The English is the World English Bible.
+
+They follow the calendar published by the Greek Orthodox Archdiocese of America and cover 2026 and 2027. Your parish may differ on some days. A day with no Liturgy readings, such as a weekday in Great Lent, shows nothing.
+
 ### My People
 
 Type a name in Greek, such as `Μαρία`, and press **+**. The list shows when each one celebrates next; **×** removes a name.
@@ -57,6 +63,10 @@ The small cross in the menu bar shows today's feast and fast. Closing the window
 ## Themes
 
 The **Theme** button at the bottom right opens the list of looks: **Neon**, **Byzantine**, **Classical** (white marble and blue) and **Medieval** (a manuscript page). The app remembers your choice. In Lent they take on purple.
+
+## Churches visited
+
+Press a church on the map, then **I have been here**. It gets a gold tick, with today's date, which you can change. **Visited** on the right lists them, latest first; press one to go there. The list is kept only on this computer.
 
 ## Add to your calendar
 

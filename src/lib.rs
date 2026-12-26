@@ -1,9 +1,11 @@
 //! Synaxarion: the day in the church year, and Lumen Grid, its map.
 
+pub mod bible;
 pub mod calendar;
 pub mod churches;
 pub mod ics;
 pub mod land;
+pub mod readings;
 
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -288,6 +290,7 @@ impl Engine {
                 }
                 None => bad(),
             },
+            "/api/passage" => json_answer(bible::passage(&decode(value(query, "c").unwrap_or("")))),
             "/api/search" => json_answer(self.search(&decode(value(query, "q").unwrap_or("")))),
             "/api/greece" => json_answer(self.download(value(query, "download") == Some("1"))),
             "/api/churches" => json_answer(self.churches(&decode(value(query, "area").unwrap_or("")))),

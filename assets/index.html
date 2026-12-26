@@ -16,6 +16,16 @@
   h2 { font-size:12px; letter-spacing:3px; color:var(--pink); margin:0 0 8px }
   .box { border:1px solid var(--line); background:var(--panel); padding:14px 16px }
   .dim { color:var(--dim) }
+  #readings { margin-top:8px }
+  .cite { background:none; border:0; padding:0; font:inherit; color:var(--gold); text-decoration:underline; text-underline-offset:3px; cursor:pointer }
+  #passage { position:fixed; inset:0; z-index:10; background:#000a; display:flex; align-items:center; justify-content:center; padding:24px }
+  #passage[hidden] { display:none }
+  #passage .box { width:min(680px, 100%); max-height:100%; display:flex; flex-direction:column; background:var(--bg) }
+  #passage-bar { display:flex; gap:8px; align-items:center }
+  #passage-bar h2 { flex:1; margin:0 }
+  #passage-versions { display:flex; gap:8px; margin-top:10px }
+  #passage-text { overflow-y:auto; margin:12px 0; font-size:18px; line-height:1.7 }
+  #passage-text sup { color:var(--dim); margin-right:3px }
   #today { height:calc(100vh - 56px); margin-top:56px; overflow-y:auto; padding:8px 16px 32px }
   #grid { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr); gap:12px; align-items:start }
   #grid > div { display:flex; flex-direction:column; gap:12px }
@@ -32,12 +42,13 @@
   #map { position:fixed; inset:0; cursor:grab }
   #glow { position:fixed; inset:0; width:100%; height:100%; pointer-events:none }
   #legend { position:fixed; left:12px; bottom:12px; max-width:360px }
-  #picked { position:fixed; left:12px; top:64px; max-width:320px }
+  #picked { position:fixed; left:12px; top:64px; max-width:320px; max-height:calc(100vh - 340px); overflow-y:auto; z-index:1 }
   #views { position:fixed; right:12px; top:12px; display:flex; flex-direction:column; gap:6px }
   #loading { position:fixed; top:58px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:10px; padding:6px 14px; color:var(--gold); pointer-events:none }
   #loading i { width:14px; height:14px; border-radius:50%; border:2px solid rgba(255,207,107,.25); border-top-color:var(--gold); animation:spin .8s linear infinite }
   @keyframes spin { to { transform:rotate(360deg) } }
-  #near { position:fixed; right:12px; top:200px; width:320px; max-height:calc(100vh - 260px); overflow-y:auto }
+  #near, #visits { position:fixed; right:12px; top:240px; width:320px; max-height:calc(100vh - 300px); overflow-y:auto }
+  #visits .row { align-items:center; cursor:pointer } #visits .row span:first-child { flex:1 }
   #near .row { align-items:center; cursor:pointer } #near .row span:first-child { flex:1 } #near .lit { color:var(--gold) }
   #rope { height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding-top:40px; user-select:none }
   #knots { height:min(62vh,90vw); cursor:pointer }
@@ -120,6 +131,14 @@
 </style>
 <nav><button id="tab-today" class="on" data-el="ΣΥΝΑΞΑΡΙ">SYNAXARION</button><button id="tab-map">LUMEN GRID</button><button id="tab-rope" data-el="ΚΟΜΠΟΣΚΟΙΝΙ">PRAYER ROPE</button></nav>
 
+<div id="passage" hidden role="dialog" aria-modal="true" aria-labelledby="passage-title">
+  <div class="box">
+    <div id="passage-bar"><h2 id="passage-title"></h2><button id="passage-close">✕</button></div>
+    <div id="passage-versions"><button data-version="el" data-el="ΠΡΩΤΟΤΥΠΟ">ORIGINAL</button><button data-version="vamvas" data-el="ΒΑΜΒΑΣ">VAMVAS</button><button data-version="en" data-el="ΑΓΓΛΙΚΑ">ENGLISH</button></div>
+    <div id="passage-text"></div>
+    <div id="passage-source" class="dim"></div>
+  </div>
+</div>
 <button id="lang"></button><button id="theme" aria-haspopup="true" aria-expanded="false"></button><div id="themes" class="box" hidden></div>
 <main id="rope" hidden>
   <svg id="knots" viewBox="-200 -200 400 440" role="button" aria-label="Next knot"></svg>
@@ -136,6 +155,7 @@
       <div id="feasts"></div>
       <div id="fast"></div>
       <div id="tone" class="dim"></div>
+      <div id="readings" hidden></div>
     </section>
     <section class="box"><h2 data-el="ΓΙΟΡΤΕΣ ΟΝΟΜΑΤΩΝ">NAME DAYS</h2><div id="names"></div></section>
     <section class="box"><h2 data-el="Η ΕΒΔΟΜΑΔΑ ΠΟΥ ΕΡΧΕΤΑΙ">THE WEEK AHEAD</h2><div id="week"></div></section>
@@ -174,7 +194,8 @@
   <div id="search"><input id="q" placeholder="find a church…" data-el-placeholder="εύρεση ναού…" autocomplete="off" spellcheck="false"><div id="hits" class="box" hidden></div></div>
   <div id="picked" class="box" hidden></div>
   <div id="loading" class="box" role="status" hidden><i></i><span data-el="ΑΝΑΒΟΥΝ ΤΑ ΚΑΝΤΗΛΙΑ…">LIGHTING THE LAMPS…</span></div>
-  <div id="views"><button data-v="38.4,23.9,1" data-el="ΕΛΛΑΔΑ">GREECE</button><button data-v="40.25,24.2,6" data-el="ΑΘΩΣ">ATHOS</button><button data-v="39.72,21.63,11" data-el="ΜΕΤΕΩΡΑ">METEORA</button><button data-v="39.624,19.921,14" data-el="ΚΕΡΚΥΡΑ">CORFU</button><button id="nearby" data-el="ΚΟΝΤΑ ΜΟΥ">NEAR ME</button></div>
+  <div id="views"><button data-v="38.4,23.9,1" data-el="ΕΛΛΑΔΑ">GREECE</button><button data-v="40.25,24.2,6" data-el="ΑΘΩΣ">ATHOS</button><button data-v="39.72,21.63,11" data-el="ΜΕΤΕΩΡΑ">METEORA</button><button data-v="39.624,19.921,14" data-el="ΚΕΡΚΥΡΑ">CORFU</button><button id="nearby" data-el="ΚΟΝΤΑ ΜΟΥ">NEAR ME</button><button id="seen" data-el="ΠΡΟΣΚΥΝΗΜΑΤΑ">VISITED</button></div>
+  <div id="visits" class="box" hidden></div>
   <div id="near" class="box" hidden></div>
   <div id="legend" class="box"><span id="status"></span><br><button id="all" style="margin:6px 0"></button><div id="all-note" class="dim"></div><span class="dim"><canvas id="k-monastery" width="44" height="36"></canvas> <span data-el="μοναστήρι">monastery</span> &nbsp; <canvas id="k-church" width="36" height="36"></canvas> <span data-el="ναός">church</span><br><span data-el="χρυσή λάμψη: το όνομά του ταιριάζει με τη σημερινή γιορτή ή τους αγίους (εικασία από το όνομα)">gold glow: its name matches today's feast or saints (a guess from the name)</span><br><span data-el="Ναοί © συντελεστές του OpenStreetMap, ODbL">Churches © OpenStreetMap contributors, ODbL</span></span></div>
 </main>
@@ -221,6 +242,50 @@ const FASTS = {
 };
 const feast = name => greek ? name : FEASTS[name] || name;
 const fast = name => greek ? FASTS[name] || name : name;
+// "1 Timothy 6:11-16" with the book's name in Greek.
+const BOOKS = { Matthew:'Ματθαίου', Mark:'Μάρκου', Luke:'Λουκά', John:'Ιωάννου', Acts:'Πράξεις', Romans:'Προς Ρωμαίους',
+  '1 Corinthians':'Προς Κορινθίους Α΄', '2 Corinthians':'Προς Κορινθίους Β΄', Galatians:'Προς Γαλάτας', Ephesians:'Προς Εφεσίους',
+  Philippians:'Προς Φιλιππησίους', Colossians:'Προς Κολοσσαείς', '1 Thessalonians':'Προς Θεσσαλονικείς Α΄', '2 Thessalonians':'Προς Θεσσαλονικείς Β΄',
+  '1 Timothy':'Προς Τιμόθεον Α΄', '2 Timothy':'Προς Τιμόθεον Β΄', Titus:'Προς Τίτον', Philemon:'Προς Φιλήμονα', Hebrews:'Προς Εβραίους',
+  James:'Ιακώβου', '1 Peter':'Πέτρου Α΄', '2 Peter':'Πέτρου Β΄', '1 John':'Ιωάννου Α΄', '2 John':'Ιωάννου Β΄', '3 John':'Ιωάννου Γ΄', Jude:'Ιούδα' };
+const passage = c => greek ? c.replace(/^(.*?) (?=\d)/, (all, book) => `${BOOKS[book] || book} `) : c;
+// The window with the words of a reading.
+async function openPassage(what, citation) {
+  const found = await get('api/passage?c=' + encodeURIComponent(citation)).catch(() => null);
+  // The original Greek, Vamvas or English, as chosen last time.
+  let version = greek ? 'el' : 'en';
+  try { version = localStorage.getItem('version') || version; } catch (e) {}
+  const show = () => {
+    $('passage-title').textContent = `${what}: ${passage(citation)}`;
+    for (const b of $('passage-versions').children) b.classList.toggle('on', b.dataset.version === version);
+    const body = [];
+    let para = el('p'), chapter = null;
+    for (const v of found?.verses || []) {
+      if (!v[version]) continue;
+      if (v.gap) { body.push(para, el('p', '…', 'dim')); para = el('p'); chapter = null; }
+      para.append(el('sup', v.chapter === chapter ? v.verse : `${v.chapter}:${v.verse}`), v[version] + ' ');
+      chapter = v.chapter;
+    }
+    body.push(para);
+    if (!found?.verses) body.splice(0, body.length, el('p', t('The text of this reading is not available.', 'Το κείμενο δεν είναι διαθέσιμο.')));
+    $('passage-text').replaceChildren(...body);
+    $('passage-source').textContent = {
+      el: t('Original Greek: Byzantine Textform', 'Βυζαντινό κείμενο (Robinson–Pierpont)'),
+      vamvas: t('Translation of Neophytos Vamvas, 1850, in katharevousa', 'Μετάφραση Νεοφύτου Βάμβα, 1850, στην καθαρεύουσα'),
+      en: t('World English Bible', 'Αγγλικά: World English Bible') }[version];
+  };
+  for (const b of $('passage-versions').children) b.onclick = () => {
+    version = b.dataset.version;
+    try { localStorage.setItem('version', version); } catch (e) {}
+    show();
+    $('passage-text').scrollTop = 0;
+  };
+  show();
+  $('passage').hidden = false;
+  $('passage-text').scrollTop = 0;
+  $('passage-close').focus();
+}
+const closePassage = () => { $('passage').hidden = true; };
 // Messages from the engine when the map server fails.
 const trouble = e => !greek ? e
   : e.includes('busy') ? 'ο διακομιστής χαρτών είναι απασχολημένος, δοκιμάστε σε λίγο'
@@ -277,6 +342,10 @@ function tellMenuBar(d) {
   get('api/tray?' + Object.entries(lines).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')).catch(() => {});
 }
 
+$('passage-close').onclick = closePassage;
+$('passage').onclick = e => { if (e.target === $('passage')) closePassage(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') closePassage(); });
+
 // Your people's name days and your parish's feast, as a calendar file.
 $('export').onclick = async () => {
   const say = text => { $('export-note').textContent = text; $('export-note').hidden = false; };
@@ -315,6 +384,17 @@ function draw() {
   $('feasts').textContent = d.feasts.map(feast).join(' · ');
   $('fast').textContent = d.why ? `${fast(d.fast)} · ${fast(d.why)}` : fast(d.fast);
   $('tone').textContent = d.tone ? t(`Tone ${d.tone} of 8`, `Ήχος ${d.tone} από 8`) : '';
+  const read = d.readings ? [[t('Apostle', 'Απόστολος'), d.readings.epistle], [t('Gospel', 'Ευαγγέλιο'), d.readings.gospel]].filter(r => r[1].length) : [];
+  $('readings').replaceChildren(...read.map(([what, list]) => {
+    const row = el('div', `${what}: `);
+    list.forEach((c, i) => {
+      const link = el('button', passage(c), 'cite');
+      link.onclick = () => openPassage(what, c);
+      row.append(i ? ' · ' : '', link);
+    });
+    return row;
+  }));
+  $('readings').hidden = !read.length;
   drawNames(d.names);
   if (!d.names.length) $('names').append(el('span', t('none listed', 'καμία'), 'dim'));
   $('week').replaceChildren(...d.week.map(w => {
@@ -434,6 +514,11 @@ function paint() {
       g.shadowBlur = 0; g.strokeStyle = ink.mark; g.lineWidth = 2;
       g.beginPath(); g.arc(x, y, size*2.1, 0, 7); g.stroke();
     }
+    if (marks[markKey(c)]?.visited) {
+      // A tick beside the roof.
+      g.shadowBlur = 0; g.strokeStyle = ink.gold; g.lineWidth = 2.5;
+      g.beginPath(); g.moveTo(x + size*.8, y - size*.9); g.lineTo(x + size*1.3, y - size*.4); g.lineTo(x + size*2.2, y - size*1.6); g.stroke();
+    }
     hits.push({ x, y, c, lit });
   }
   g.shadowBlur = 0;
@@ -549,10 +634,37 @@ function isLit(c) {
   return (today?.stems || []).some(s => plain(c.name).includes(s));
 }
 function mark(c, change) {
-  const key = markKey(c), now = { name:c.name, ...marks[key], ...change };
-  if (now.parish || now.feast) marks[key] = now; else delete marks[key];
+  const key = markKey(c), now = { name:c.name, lat:c.lat, lon:c.lon, monastery:!!c.monastery, ...marks[key], ...change };
+  if (now.parish || now.feast || now.visited) marks[key] = now; else delete marks[key];
   try { localStorage.setItem('marks', JSON.stringify(marks)); } catch (e) {}
-  paint(); select(c, isLit(c)); near();
+  paint(); select(c, isLit(c)); near(); visits();
+}
+// Where you have been, the latest visit first.
+function visits() {
+  if ($('visits').hidden) return;
+  const all = Object.values(marks).filter(m => m.visited).sort((a, b) => b.visited.localeCompare(a.visited));
+  const monasteries = all.filter(m => m.monastery).length;
+  const note = all.length ? t(`Churches: ${all.length - monasteries} · Monasteries: ${monasteries}`, `Ναοί: ${all.length - monasteries} · Μοναστήρια: ${monasteries}`)
+    : t('None yet. Press a church on the map, then "I have been here".', 'Κανένα ακόμη. Πατήστε έναν ναό στον χάρτη και μετά «Προσκύνησα εδώ».');
+  $('visits').replaceChildren(el('h2', t('VISITED', 'ΠΡΟΣΚΥΝΗΜΑΤΑ')), el('div', note, 'dim'), ...all.map(c => {
+    const row = el('div', '', 'row');
+    row.append(el('span', c.name || t('no name on the map', 'χωρίς όνομα στον χάρτη')), el('span', c.visited.split('-').reverse().join('/'), 'dim'));
+    row.onclick = () => { Object.assign(view, { lat:c.lat, lon:c.lon, zoom:Math.max(view.zoom, 30) }); select(c, isLit(c)); moved(); };
+    return row;
+  }));
+}
+// The button and date for one church.
+function visited(c) {
+  const box = el('div'), when = marks[markKey(c)]?.visited;
+  const been = el('button', t('I HAVE BEEN HERE', 'ΠΡΟΣΚΥΝΗΣΑ ΕΔΩ'), when ? 'on' : '');
+  been.onclick = () => mark(c, { visited:when ? '' : iso(new Date()) });
+  box.style.marginTop = '8px'; box.append(been);
+  if (when) {
+    const date = el('input'); date.type = 'date'; date.value = when; date.max = iso(new Date());
+    date.onchange = () => { if (date.value) mark(c, { visited:date.value }); };
+    date.style.marginTop = '8px'; box.append(el('br'), date);
+  }
+  return box;
 }
 // The parish ring, and a date to set right.
 function marking(c) {
@@ -588,7 +700,7 @@ function marking(c) {
 function select(c, lit) {
   $('picked').hidden = false;
   const go = el('button', t('DIRECTIONS', 'ΟΔΗΓΙΕΣ')); go.onclick = () => directions(c);
-  $('picked').replaceChildren(el('h2', c.monastery ? t('MONASTERY', 'ΜΟΝΑΣΤΗΡΙ') : t('CHURCH', 'ΝΑΟΣ')), el('div', c.name || t('no name on the map', 'χωρίς όνομα στον χάρτη')), el('div', lit ? t('celebrating today', 'γιορτάζει σήμερα') : '', 'dim'), go, marking(c));
+  $('picked').replaceChildren(el('h2', c.monastery ? t('MONASTERY', 'ΜΟΝΑΣΤΗΡΙ') : t('CHURCH', 'ΝΑΟΣ')), el('div', c.name || t('no name on the map', 'χωρίς όνομα στον χάρτη')), el('div', lit ? t('celebrating today', 'γιορτάζει σήμερα') : '', 'dim'), go, marking(c), visited(c));
 }
 function chooseHome() {
   choosing = true; clearTimeout(looking);
@@ -622,11 +734,19 @@ async function near() {
 }
 $('nearby').onclick = () => {
   const open = $('near').hidden;
+  $('visits').hidden = true; $('seen').classList.remove('on');
   $('near').hidden = !open; choosing = false; clearTimeout(looking);
   $('nearby').classList.toggle('on', open);
   if (!open) return;
   if (home) { $('near').replaceChildren(el('h2', t('CELEBRATING NEAR YOU', 'ΓΙΟΡΤΑΖΟΥΝ ΚΟΝΤΑ ΣΑΣ')), el('div', t('Looking around you…', 'Αναζήτηση γύρω σας…'), 'dim')); near(); }
   else chooseHome();
+};
+
+$('seen').onclick = () => {
+  const open = $('visits').hidden;
+  $('near').hidden = true; choosing = false; clearTimeout(looking); $('nearby').classList.remove('on');
+  $('visits').hidden = !open; $('seen').classList.toggle('on', open);
+  visits();
 };
 
 let drag = null;
