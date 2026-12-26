@@ -1,6 +1,6 @@
 # Synaxarion
 
-A desktop app for the day in the Orthodox church year, as kept in Greece, with a cyberpunk look. In English and Greek.
+A desktop app for the day in the Orthodox church year, as kept in Greece. In English and Greek.
 
 ![The day in the church year](docs/images/today.png)
 
