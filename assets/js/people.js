@@ -8,7 +8,15 @@ async function listPeople() {
   rows.sort((a, b) => (a.first?.in ?? 999) - (b.first?.in ?? 999));
   $('people').replaceChildren(...rows.map(({ name, first }) => {
     const row = el('div', '', 'row'), drop = el('button', '×');
-    drop.onclick = () => { people = people.filter(p => p !== name); keep(); listPeople(); draw(); };
+    // A second press removes, as with memorials.
+    drop.onclick = () => {
+      if (drop.textContent === '×') {
+        drop.textContent = t('REMOVE?', 'ΔΙΑΓΡΑΦΗ;');
+        setTimeout(() => { drop.textContent = '×'; }, 4000);
+        return;
+      }
+      people = people.filter(p => p !== name); keep(); listPeople(); draw();
+    };
     row.append(el('span', name), el('span', first ? `${short(first.date)} · ${days(first.in)}` : t('not found', 'δεν βρέθηκε'), 'dim'), drop);
     return row;
   }));

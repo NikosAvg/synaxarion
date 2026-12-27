@@ -12,7 +12,15 @@ remind();
 
 // A new day begins while the app is open.
 let dayNow = iso(new Date());
-setInterval(() => { if (iso(new Date()) !== dayNow) { dayNow = iso(new Date()); offset = 0; load().then(listPeople); listDead(); } }, 60000);
+setInterval(async () => {
+  const now = iso(new Date());
+  if (now === dayNow) return;
+  // A day you are looking at stays on screen; today moves on with the clock.
+  if (offset) offset -= Math.round((new Date(now + 'T12:00') - new Date(dayNow + 'T12:00')) / 864e5);
+  dayNow = now;
+  if (offset) { today = await get('api/day?date=' + now); tellMenuBar(today); }
+  load().then(listPeople); listDead();
+}, 60000);
 
 $('lang').textContent = greek ? 'EN' : 'ΕΛ';
 $('lang').onclick = () => {

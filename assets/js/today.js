@@ -50,7 +50,7 @@ $('export').onclick = async () => {
   const query = [`date=${iso(new Date())}`, `lang=${greek ? 'el' : 'en'}`, ...people.map(p => `name=${encodeURIComponent(p)}`)];
   if (parish) query.push(`church=${encodeURIComponent(churchName(parish) || '')}`, `feast=${encodeURIComponent(parish.feast)}`);
   if (desktop) {
-    const done = await get('api/export?' + query.join('&')).then(() => true, () => false);
+    const done = await fetch('api/export?' + query.join('&')).then(answer => answer.ok, () => false);
     say(done ? t('Saved to Downloads and opened in your calendar app.', 'Αποθηκεύτηκε στις Λήψεις και άνοιξε στο ημερολόγιο.') : t('Could not save the file.', 'Δεν ήταν δυνατή η αποθήκευση.'));
   } else {
     const link = el('a'); link.href = 'api/calendar?' + query.join('&'); link.download = 'Synaxarion.ics'; link.click();

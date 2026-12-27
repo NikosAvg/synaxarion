@@ -38,7 +38,7 @@ Psalms follow Brenton's edition of the Septuagint, except Psalm 69, which is as 
 
 ## My people
 
-Type a name in Greek, such as `Μαρία`, then press **+** beside the match. The list shows when each one celebrates next; **×** removes a name.
+Type a name in Greek, such as `Μαρία`, then press **+** beside the match. The list shows when each one celebrates next; to remove a name, press **×** and then **Remove?**.
 
 **Add to calendar** and **Start at login** are under this box too; both are described below.
 
