@@ -30,6 +30,9 @@ function drawNames(groups) {
   $('names').replaceChildren(...main, forms, ...long_);
 }
 
+// The eight tones as they are called in Greek churches.
+const TONES = ['α΄', 'β΄', 'γ΄', 'δ΄', 'πλ. α΄', 'πλ. β΄', 'βαρύς', 'πλ. δ΄'];
+
 // Today's feast and fast for the menu bar.
 function tellMenuBar(d) {
   if (!desktop) return;
@@ -79,7 +82,7 @@ function draw() {
   $('date').textContent = `${WEEKDAYS[d.weekday]}, ${long(d.date)}`;
   $('feasts').textContent = d.feasts.map(feast).join(' · ');
   $('fast').replaceChildren(explain(fast(d.fast), 'fast', d), d.why ? ` · ${fast(d.why)}` : '');
-  $('tone').replaceChildren(...(d.tone ? [explain(t(`Tone ${d.tone} of 8`, `Ήχος ${d.tone} από 8`), 'tone')] : []));
+  $('tone').replaceChildren(...(d.tone ? [explain(t(`Tone ${d.tone} of 8`, `Ήχος ${TONES[d.tone - 1]}`), 'tone')] : []));
   const read = d.readings ? [[t('Apostle', 'Απόστολος'), d.readings.epistle, 'apostle'], [t('Gospel', 'Ευαγγέλιο'), d.readings.gospel, 'gospel']].filter(r => r[1].length) : [];
   $('readings').replaceChildren(...read.map(([what, list, key]) => {
     const row = el('div');
