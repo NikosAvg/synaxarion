@@ -164,6 +164,13 @@ fn main() {
     let engine: std::sync::Arc<std::sync::OnceLock<Engine>> = Default::default();
     let served = engine.clone();
     tauri::Builder::default()
+        // One copy at a time. This comes first, so a second one leaves before doing anything.
+        .plugin(tauri_plugin_single_instance::init(|app, args, _| {
+            // Opened again by hand: show the window. A second start at login stays quiet.
+            if !args.iter().any(|a| a == "--hidden") {
+                show(app);
+            }
+        }))
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec!["--hidden"])))
         .register_uri_scheme_protocol("synax", move |context, request| {
