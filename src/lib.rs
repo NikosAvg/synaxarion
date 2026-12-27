@@ -24,6 +24,7 @@ macro_rules! script {
 }
 const SCRIPTS: &[(&str, &str)] = &[
     script!("base"),
+    script!("notes"),
     script!("today"),
     script!("month"),
     script!("memorials"),

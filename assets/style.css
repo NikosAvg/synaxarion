@@ -47,6 +47,9 @@
   #month-days .yours { color:var(--pink); font-weight:bold }
   #passage-bar h2 { flex:1; margin:0 }
   #passage-versions { display:flex; gap:8px; margin-top:10px }
+  #passage-versions[hidden] { display:none }
+  /* A word that opens its explanation. */
+  .explain { background:none; border:0; padding:0; font:inherit; letter-spacing:inherit; text-transform:inherit; color:inherit; text-decoration:underline dotted; text-underline-offset:4px; cursor:pointer }
   #passage-text { overflow-y:auto; margin:12px 0; font-size:18px; line-height:1.7 }
   #passage-text sup { color:var(--dim); margin-right:3px }
   #today { height:calc(100vh - 56px); margin-top:56px; overflow-y:auto; padding:8px 16px 32px }

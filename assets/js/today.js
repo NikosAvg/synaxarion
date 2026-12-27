@@ -78,11 +78,12 @@ function draw() {
   drawEaster();
   $('date').textContent = `${WEEKDAYS[d.weekday]}, ${long(d.date)}`;
   $('feasts').textContent = d.feasts.map(feast).join(' · ');
-  $('fast').textContent = d.why ? `${fast(d.fast)} · ${fast(d.why)}` : fast(d.fast);
-  $('tone').textContent = d.tone ? t(`Tone ${d.tone} of 8`, `Ήχος ${d.tone} από 8`) : '';
-  const read = d.readings ? [[t('Apostle', 'Απόστολος'), d.readings.epistle], [t('Gospel', 'Ευαγγέλιο'), d.readings.gospel]].filter(r => r[1].length) : [];
-  $('readings').replaceChildren(...read.map(([what, list]) => {
-    const row = el('div', `${what}: `);
+  $('fast').replaceChildren(explain(fast(d.fast), 'fast', d), d.why ? ` · ${fast(d.why)}` : '');
+  $('tone').replaceChildren(...(d.tone ? [explain(t(`Tone ${d.tone} of 8`, `Ήχος ${d.tone} από 8`), 'tone')] : []));
+  const read = d.readings ? [[t('Apostle', 'Απόστολος'), d.readings.epistle, 'apostle'], [t('Gospel', 'Ευαγγέλιο'), d.readings.gospel, 'gospel']].filter(r => r[1].length) : [];
+  $('readings').replaceChildren(...read.map(([what, list, key]) => {
+    const row = el('div');
+    row.append(explain(what, key), ': ');
     list.forEach((c, i) => {
       const link = el('button', passage(c), 'cite');
       link.onclick = () => openPassage(what, c);

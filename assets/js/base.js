@@ -77,6 +77,7 @@ async function openPassage(what, citation) {
     show();
     $('passage-text').scrollTop = 0;
   };
+  $('passage-versions').hidden = false;
   show();
   $('passage').hidden = false;
   $('passage-text').scrollTop = 0;

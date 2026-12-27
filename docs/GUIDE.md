@@ -22,6 +22,10 @@ Three tabs sit at the top. The last button in that bar switches between English 
 
 ![Month view](images/month.png)
 
+### What is this?
+
+Press a word with a dotted line under it, **Apostle**, **Gospel**, the tone or the fast, for a short explanation.
+
 ### Apostle and Gospel
 
 Under the fast and the tone, the day card names the passages read at the Liturgy, for example Gospel: Matthew 12:15-21. Click a reference to read the passage. The buttons at the top of the window choose the original Greek, Neophytos Vamvas's translation of 1850 (in katharevousa) or English, and the choice is remembered; Escape or ✕ closes it. The Greek is the Byzantine Textform, which is close to the 1904 Patriarchal text read in church but not identical. The English is the World English Bible.
