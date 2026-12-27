@@ -10,17 +10,15 @@ function legend() {
 }
 
 // The look of the whole app. Seasons still shade it.
-const THEMES = { neon:['NEON', 'ΝΕΟΝ'], byzantine:['BYZANTINE', 'ΒΥΖΑΝΤΙΝΟ'], classical:['CLASSICAL', 'ΚΛΑΣΙΚΟ'], medieval:['MEDIEVAL', 'ΜΕΣΑΙΩΝΙΚΟ'], vigil:['VIGIL', 'ΑΓΡΥΠΝΙΑ'] };
-let theme = 'neon', ink = {};
+const THEMES = { olive:['OLIVE', 'ΕΛΙΑ'], church:['CHURCH', 'ΝΑΟΣ'], byzantine:['BYZANTINE', 'ΒΥΖΑΝΤΙΝΟ'], classical:['CLASSICAL', 'ΚΛΑΣΙΚΟ'], medieval:['MEDIEVAL', 'ΜΕΣΑΙΩΝΙΚΟ'], vigil:['VIGIL', 'ΑΓΡΥΠΝΙΑ'] };
+let theme = 'olive', ink = {};
 try { theme = localStorage.getItem('theme'); } catch (e) {}
-if (!THEMES[theme]) theme = 'neon';
+if (!THEMES[theme]) theme = 'olive';
 function readColours() {
   const css = getComputedStyle(document.body), of = name => css.getPropertyValue(name).trim();
   ink = { text:of('--ink'), sea:of('--sea'), land:of('--land'), shore:of('--shore'), coast:of('--coast'), gold:of('--gold'), lamp:of('--lamp'), abbey:of('--abbey'), mark:of('--mark'),
     // Lamps add light on a dark map, and are painted on a light one.
-    blend:theme === 'classical' || theme === 'medieval' ? 'source-over' : 'lighter' };
-  // The neon sea follows the season, as the rest of the page does.
-  if (theme === 'neon') ink.sea = of('--bg');
+    blend:['olive', 'classical', 'medieval'].includes(theme) ? 'source-over' : 'lighter' };
 }
 function dress() {
   document.body.dataset.theme = theme;

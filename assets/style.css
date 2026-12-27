@@ -1,9 +1,7 @@
-  :root { --gold:#ffcf6b; --pink:#ff3da8; --cyan:#6ee7f5; --dim:#7f8bb0; --bg:#06060f; --line:#2a3358; --button:#0d1022; --panel:rgba(10,12,28,.88); --chosen:#2a2140;
-    --ink:#e8e6f4; --rule:#1b2140; --knot:#161b36; --knot-line:#39436e; --sea:#06060f; --land:#101630; --shore:#2c5270; --coast:#4fa8d8; --lamp:#6ee7f5; --abbey:#b98cff; --mark:#ff3da8 }
-  /* The church's seasons change the colours. */
-  body[data-season=lent] { --pink:#b07cff; --cyan:#c9b4ff; --dim:#9384b8; --bg:#0b0616; --line:#3d2a5c; --button:#160c28; --panel:rgba(22,12,40,.9); --chosen:#31205a }
-  body[data-season=pascha] { --pink:#ff5964; --cyan:#ffdca8; --dim:#c09a93; --bg:#14060a; --line:#66303a; --button:#230b11; --panel:rgba(35,11,17,.9); --chosen:#4a1c22 }
-  body[data-season=christmas] { --pink:#ff6b6b; --cyan:#a8f0d4; --dim:#85a99c; --bg:#050e0c; --line:#24493d; --button:#0a1b17; --panel:rgba(9,25,21,.9); --chosen:#173b30 }
+  /* Olive, the first theme: dim grey-green with soft text and no glare.
+     The other themes replace these colours further down. */
+  :root { --gold:#b7c4a0; --pink:#a3ab98; --cyan:#c6cabd; --ink:#c6cabd; --dim:#8f9686; --bg:#242823; --line:#414739; --rule:#363b32; --button:#333830; --panel:#2c302a; --chosen:#3f4a37;
+    --knot:#353a32; --knot-line:#5d6553; --sea:#1d292b; --land:#3b4137; --shore:#6c786a; --coast:#6f8580; --lamp:#b7c4a0; --abbey:#c29a80; --mark:#d0806a }
   * { box-sizing:border-box }
   body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 ui-monospace,Menlo,monospace; height:100vh; overflow:hidden }
   nav { position:fixed; top:12px; left:50%; transform:translateX(-50%); display:flex; gap:6px; z-index:3; width:max-content; white-space:nowrap }
@@ -128,6 +126,31 @@
   #prayers-text, #passage-text { font-size:20px }
   [hidden] { display:none !important }
 
+  body[data-season=lent] { --gold:#b9abc9; --pink:#a99fb6; --chosen:#433a4d }
+  body[data-theme=olive] { color-scheme:dark; font:15px/1.6 "Helvetica Neue",Helvetica,Arial,sans-serif }
+  /* Quiet panels: no hard edges, no shadows. */
+  body[data-theme=olive] .box { border:0; border-radius:14px }
+  body[data-theme=olive] #grid h2 { font-size:12px; letter-spacing:2px; font-weight:600 }
+  body[data-theme=olive] button:not(.explain):not(.cite), body[data-theme=olive] input, body[data-theme=olive] select { border-radius:8px }
+  body[data-theme=olive] #feasts { font-size:28px }
+
+  /* Church: inside at vespers. A deep blue dome with gold stars, and arched panels of
+     carved walnut with gilded frames, as on an iconostasis. */
+  body[data-theme=church] { --gold:#d9b061; --pink:#d9b061; --cyan:#e0d0ae; --ink:#e0d0ae; --dim:#a8957a; --bg:#17213a; --line:#7d6230; --rule:#4a3726; --button:#40291b; --panel:#322117; --chosen:#5c2020;
+    --knot:#24170f; --knot-line:#7d6230; --sea:#17213a; --land:#3a2a1e; --shore:#8a7040; --coast:#b8964f; --lamp:#e8cf94; --abbey:#d98a6a; --mark:#e0604a }
+  body[data-theme=church][data-season=lent] { --bg:#1d1730; --chosen:#3f2a52 }
+  body[data-theme=church] { color-scheme:dark; font:16px/1.55 "Times New Roman",Tinos,"Liberation Serif",serif;
+    background-image:radial-gradient(circle, rgba(226,188,106,.55) 1px, transparent 1.8px), radial-gradient(circle, rgba(226,188,106,.35) .8px, transparent 1.4px), radial-gradient(ellipse 80% 55% at 50% 0%, rgba(120,150,210,.16), transparent 70%);
+    background-size:97px 89px, 61px 71px, 100% 100%; background-position:0 0, 31px 43px, 0 0 }
+  body[data-theme=church] .box { border:2px solid var(--line); border-radius:8px; outline:1px solid var(--line); outline-offset:-6px; box-shadow:0 10px 28px rgba(0,0,0,.45) }
+  body[data-theme=church] #grid .box { border-radius:44px 44px 6px 6px; outline-offset:-7px; padding:18px 20px }
+  body[data-theme=church] #grid h2 { font-size:14px; letter-spacing:4px; text-align:center }
+  /* The three-bar cross is drawn, so it looks the same on every computer. */
+  body[data-theme=church] #grid h2::before { content:''; display:block; width:14px; height:22px; margin:0 auto 5px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 22' stroke='%23d9b061' stroke-width='2'%3E%3Cpath d='M7 0V22M4 4H10M1 8.5H13M3.5 14L10.5 17.5'/%3E%3C/svg%3E") center / contain no-repeat }
+  body[data-theme=church] #grid .box.day { padding:34px 24px 22px; border-color:var(--gold) }
+  body[data-theme=church] #feasts { font-size:28px; color:var(--gold) }
+  body[data-theme=church] button:not(.explain):not(.cite), body[data-theme=church] input, body[data-theme=church] select { border-radius:5px }
+
   /* Classical: white marble, Aegean blue and old gold, with square-cut panels. */
   body[data-theme=classical] { --gold:#7a5600; --pink:#1f5f99; --cyan:#173f66; --ink:#1c2733; --dim:#56657a; --bg:#e9e7e1; --line:#a9b4c2; --rule:#d5d9df; --button:#f6f5f1; --panel:rgba(252,251,248,.95); --chosen:#f1e6c4;
     --knot:#dfe3e8; --knot-line:#8493a8; --sea:#8fb4cf; --land:#f2efe6; --shore:#6f7f93; --coast:#1f5f99; --lamp:#173f66; --abbey:#8a3b5c; --mark:#c22f2f }
@@ -151,10 +174,10 @@
   body[data-theme=medieval] #feasts::first-letter { font-size:44px; color:var(--pink) }
 
   /* Ink on a light page does not glow. */
-  body[data-theme=classical] *, body[data-theme=medieval] * { text-shadow:none }
-  body[data-theme=classical] .name.mine, body[data-theme=medieval] .name.mine { box-shadow:none; background:var(--chosen) }
-  body[data-theme=classical] #knots circle.done, body[data-theme=medieval] #knots circle.done { stroke:var(--ink); filter:none }
-  body[data-theme=classical] #dial, body[data-theme=medieval] #dial { filter:none }
+  body[data-theme=olive] *, body[data-theme=classical] *, body[data-theme=medieval] * { text-shadow:none !important }
+  body[data-theme=olive] .name.mine, body[data-theme=classical] .name.mine, body[data-theme=medieval] .name.mine { box-shadow:none; background:var(--chosen) }
+  body[data-theme=olive] #knots circle.done, body[data-theme=classical] #knots circle.done, body[data-theme=medieval] #knots circle.done { stroke:var(--ink); filter:none }
+  body[data-theme=olive] #dial, body[data-theme=classical] #dial, body[data-theme=medieval] #dial { filter:none }
 
   /* Byzantine: porphyry, gold leaf and parchment, with arched panels. */
   body[data-theme=byzantine] { --gold:#f2c14e; --pink:#e8a33d; --cyan:#f3dfb2; --ink:#f6ead0; --dim:#c3a27c; --bg:#1d070b; --line:#8a6a24; --rule:#4a2a1c; --button:#33101a; --panel:rgba(52,14,24,.92); --chosen:#5c2416;

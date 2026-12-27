@@ -105,7 +105,7 @@ The button at the right end of the top bar switches between English and Greek.
 
 ![The app in Greek](images/greek.png)
 
-The **Theme** button in the top bar opens the list of looks: **Neon**, **Byzantine**, **Classical** (white marble and blue), **Medieval** (a manuscript page) and **Vigil** (a church at night, lit by oil lamps). The app remembers your choice. In Lent they take on purple.
+The **Theme** button in the top bar opens the list of looks: **Olive** (a dim grey-green that is easy on the eyes, the one the app opens with), **Church** (a blue dome with gold stars and arched walnut panels), **Byzantine**, **Classical** (white marble and blue), **Medieval** (a manuscript page) and **Vigil** (a church at night, lit by oil lamps). The app remembers your choice. In Lent they take on purple.
 
 ## Menu bar and start at login
 
