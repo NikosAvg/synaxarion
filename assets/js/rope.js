@@ -70,4 +70,5 @@ function tab(map) {
 }
 $('tab-today').onclick = () => tab(false);
 $('tab-map').onclick = () => tab(true);
-addEventListener('resize', paint);
+// A bigger window shows places not yet asked for.
+addEventListener('resize', () => { if (!$('lumen').hidden) moved(); });
